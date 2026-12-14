@@ -134,3 +134,45 @@ nav button[aria-pressed=true]{background:#314370;color:white;box-shadow:0 4px #1
 footer{margin:0 auto 20px;font-size:14px}
 footer a{color:#25355c}
 body:has(.panel) footer{display:none}
+.arcadeCard,.arcade{background:linear-gradient(120deg,#1d234a,#443776);color:white;box-shadow:0 6px #171e41}
+.arcadeCard{margin:32px auto;width:100%;max-width:680px;text-align:left;padding:12px 22px;gap:14px;font-size:16px}
+.arcadeCard svg{width:106px;flex-shrink:0}
+.arcadeCard b{display:block;font:32px/1.1 baloo-2}
+.arcadeCard strong{margin-left:auto;background:#98ed84;color:#20274c;border-radius:50%;padding:14px 18px;font-size:24px}
+.arcadeCard small,.arcade small{font-size:14px;color:#c5cfef}
+.arcadeCard small{color:#acee93;letter-spacing:1px}
+.arcading main{margin:4px auto 30px}
+.arcading header{padding-block:8px}
+.arcade{max-width:580px;padding:16px}
+.arcade .row{margin-bottom:10px}
+.arcade .row button,.arenaHead button,.arcade .equip{background:#465084;box-shadow:none}
+.cash{color:#ffdc59;font-size:22px}
+.launch,.buy,.resume{background:#aaef85;color:#152446;box-shadow:0 4px #63b36e}
+.launch{margin:18px auto;font:24px/1 baloo-2;padding:16px 30px}
+.item,.shopTitle,.arenaHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shopTitle{margin-top:24px}
+.item{border:2px solid transparent;text-align:left;padding:12px;background:#1a2143;border-radius:18px;margin:12px 0}
+.item b{color:var(--beam)}
+.item small{display:block}
+.item div{margin-right:auto}
+.item button{font-size:15px;padding:8px 11px;min-height:44px}
+.item button:disabled{opacity:.68;cursor:default;transform:none;box-shadow:none}
+.equipped{border-color:var(--beam)}
+.arenaHead{margin-bottom:8px}
+.arenaHead button{padding:5px;width:44px;min-height:44px}
+.hp{color:#ff7698;letter-spacing:3px}
+.arena{position:relative;width:min(100%,max(230px,calc(80dvh - 177px)));margin:auto}
+.arena canvas{display:block;width:100%;touch-action:none;user-select:none;border-radius:18px}
+.resume{position:absolute;top:45%;left:15%;width:70%}
+@media(max-width:740px){
+ .arcadeCard{max-width:490px;padding:12px;gap:6px;font-size:13px;border-radius:24px}
+ .arcadeCard svg{width:24%}
+ .arcadeCard small{font-size:10px}
+ .arcadeCard b{font-size:23px}
+ .arcadeCard strong{font-size:15px;padding:11px 13px}
+ .arcade{font-size:16px;padding:10px}
+ .item{flex-wrap:wrap;padding:9px}
+ .item div{width:100%}
+ .item button{flex:1}
+ .arcade p{margin:8px 0}
+}

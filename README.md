@@ -28,3 +28,9 @@ Příkaz `python3 offline.py` vytvoří v nadřazeném adresáři samostatný so
 V nabídce Školáci 6+ se let odemkne po dokončení jednoho celého kola každé z pěti školáckých her během stejného místního kalendářního dne. Počet pokusů o let je poté do půlnoci neomezený. Ťuknutí do oblohy zvedne včelku. Každý průlet mezi dvěma květy přidá bod za daný let.
 
 Datum posledního dokončení každé hry se ukládá do localStorage. Bez přístupu k úložišti zůstane postup jen do zavření nebo obnovení stránky. Mezi zařízeními se nesynchronizuje. O půlnoci se let uzamkne, celkový počet hvězdiček zůstane zachován.
+
+## Noc zombíků
+
+Samostatná arkáda pro starší děti v sekci Školáci 6+. Je dostupná i bez denního cvičení a nepočítá se do něj. Hráč podrží prst nebo tlačítko myši nad herní plochou a tažením zamíří. Každá třetí vlna končí obrem, který při průchodu městem vezme všechny tři životy.
+
+Za běžného zombíka získá hráč 3 mince, za rychlíka 5 a za obra 20. Jiskra, Trojhvězda i Mrazík mají deset úrovní. Vylepšení zvyšují sílu a rychlost. Mince, výbava a dosažená vlna se ukládají do místního úložiště prohlížeče. Po prohře se opakuje aktuální vlna.

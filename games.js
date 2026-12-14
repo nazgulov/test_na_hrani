@@ -45,11 +45,12 @@ const rays='<svg viewBox="0 0 40 40"><path d="M32 11L26 1M23 23L6 15M21 34L10 36
 const play='<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 3Q1 0 4 1L16 8Q19 10 16 12L4 19Q1 20 1 17" fill="white"/></svg>Hrát'
 let school=true
 function home(){
+ closeArcade()
  pronunciation.pause()
  stopFlight()
  clearTimeout(timer)
  main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
- if(school)showDaily()
+ if(school){showDaily();arcadeCard()}
  main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
  main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
  window.scrollTo(0,0)
@@ -540,5 +541,256 @@ function flight(){
   frame=requestAnimationFrame(animate)
  }
 }
+
+// Separate from daily exercises, stars and the bee flight.
+const gear=[
+ {name:'Jiskra',color:'#69edff',price:0,info:'Přesné pulzy',power:2,delay:.27},
+ {name:'Trojhvězda',color:'#ffd85a',price:40,info:'Tři paprsky',power:2,delay:.32},
+ {name:'Mrazík',color:'#b99aff',price:90,info:'Zpomalí celou skupinu',power:4,delay:.43}
+]
+const wallet={coins:0,levels:[1,0,0],selected:0,wave:1,best:0}
+try{Object.assign(wallet,JSON.parse(localStorage.getItem('hravik.arcade')))}catch{}
+function saveArcade(){
+ try{localStorage.setItem('hravik.arcade',JSON.stringify(wallet))}catch{}
+}
+let arcadeFrame
+function closeArcade(){
+ cancelAnimationFrame(arcadeFrame)
+ document.body.classList.remove('arcading')
+}
+function arcadeCard(){
+ main.insertAdjacentHTML('beforeend',`<button class="arcadeCard">
+ <svg viewBox="0 0 120 98" aria-hidden="true">
+ <circle cx="78" cy="40" r="36" fill="#ffe49e"/>
+ ${use('shine',15,30,.6)+use('shine',105,72,.5)}
+ <g transform="translate(52 57) rotate(-10)">
+ <rect x="-32" y="-35" width="64" height="66" rx="17" fill="#97ec84" stroke="#1b2141" stroke-width="4"/>
+ <path d="M-31 -14V-29L-20 -41L-9 -37L4 -44L28 -35L32 -19L12 -24L6 -16L-13 -23Z" fill="#30505d"/>
+ <circle cx="-13" cy="-4" r="10" fill="white"/><circle cx="14" cy="-4" r="9" fill="#ffda59"/>
+ <path d="M-10 -4h1M17 -4h1M-10 15h22" stroke="#222341" stroke-width="7" stroke-linecap="round"/>
+ <path d="M-3 13v7" stroke="white" stroke-width="6"/></g></svg>
+ <span><small>ARKÁDA · PRO STARŠÍ</small><b>Noc zombíků</b>Volná hra bez cvičení</span><strong>▶</strong></button>`)
+ main.querySelector('.arcadeCard').onclick=()=>shop()
+}
+function arcadeShell(content){
+ closeArcade()
+ document.body.classList.add('arcading')
+ main.innerHTML=`<section class="panel arcade">
+ <div class="row"><button class="exit">← Hry</button><span class="cash">🪙 ${wallet.coins}</span></div>
+ ${content}</section>`
+ main.querySelector('.exit').onclick=home
+ window.scrollTo(0,0)
+}
+function shop(title='Noc zombíků'){
+ arcadeShell(`<h1>${title}</h1>
+ <p>Drž prst na zombíkovi a táhni mezi cíli. Chraň město před celou vlnou!</p>
+ <button class="launch">▶ Spustit vlnu ${wallet.wave}</button>
+ <div class="shopTitle">Obchod <small>Nejlepší vlna · ${wallet.best}</small></div>
+ <div class="items"></div><small>Každá vlna začíná se třemi životy.</small>`)
+ main.querySelector('.launch').onclick=battle
+ gear.forEach(({name,info,color,price},i)=>{
+  const level=wallet.levels[i],selected=wallet.selected===i
+  const cost=level?level*15+i*5:price
+  const item=document.createElement('div')
+  item.className='item'+(selected?' equipped':'')
+  item.style.setProperty('--beam',color)
+  item.innerHTML=`<div><b>${name} ${level?'· '+level:''}</b><small>${info}</small></div>
+  ${level?`<button class="equip" ${selected?'disabled':''}>${selected?'✓ Aktivní':'Vybrat'}</button>`:''}
+  <button class="buy" ${cost>wallet.coins||level>=10?'disabled':''}>${level===10?'Max.':(level?'↑ ':'Koupit ')+cost+' 🪙'}</button>`
+  if(level)item.querySelector('.equip').onclick=()=>{
+   wallet.selected=i;saveArcade();shop()
+  }
+  item.querySelector('.buy').onclick=()=>{
+   if(wallet.coins<cost||level>=10)return
+   wallet.coins-=cost
+   wallet.levels[i]++
+   wallet.selected=i
+   saveArcade();tone(860);shop()
+  }
+  main.querySelector('.items').append(item)
+ })
+}
+function battle(){
+ const {wave,selected}=wallet,weapon=gear[selected],level=wallet.levels[selected]
+ const total=5+wave*2
+ arcadeShell(`<div class="arenaHead"><span>Vlna ${wave}</span><span class="hp">♥♥♥</span><span class="kills">0 / ${total}</span><button aria-label="Pauza">Ⅱ</button></div>
+ <div class="arena"><canvas width="800" height="1000" aria-label="Drž a táhni pro střelbu"></canvas>
+ <button class="resume" hidden>▶ Pokračovat</button></div>
+ <small>${weapon.name} · Drž a táhni pro střelbu</small>`)
+ const canvas=main.querySelector('canvas'),ctx=canvas.getContext('2d')
+ ctx.scale(2,2)
+ const pause=main.querySelector('.arenaHead button'),resume=main.querySelector('.resume')
+ const enemies=[],shots=[],effects=[]
+ let lives=3,kills=0,spawned=0,elapsed=0,delay=0,cooldown=0,previous=performance.now()
+ let paused=false,held=null,angle=-Math.PI/2,flash=0
+ function toggle(){
+  paused=!paused
+  held=null
+  resume.hidden=!paused
+  pause.textContent=paused?'▶':'Ⅱ'
+  pause.ariaLabel=paused?'Pokračovat':'Pauza'
+  if(!paused){previous=performance.now();arcadeFrame=requestAnimationFrame(loop)}
+  else cancelAnimationFrame(arcadeFrame)
+ }
+ pause.onclick=resume.onclick=toggle
+ function aim(e){
+  const box=canvas.getBoundingClientRect()
+  angle=Math.atan2(Math.min(-1,(e.clientY-box.top)*500/box.height-469),(e.clientX-box.left)*400/box.width-200)
+ }
+ canvas.onpointerdown=e=>{
+  if(paused||held!==null)return
+  held=e.pointerId
+  canvas.setPointerCapture(held)
+  aim(e)
+  if(cooldown<=0)fire()
+ }
+ canvas.onpointermove=e=>{if(held===e.pointerId)aim(e)}
+ canvas.onlostpointercapture=e=>{if(held===e.pointerId)held=null}
+ function fire(){
+  for(const a of selected===1?[angle-.16,angle,angle+.16]:[angle]){
+   shots.push({x:200,y:469,vx:Math.cos(a)*640,vy:Math.sin(a)*640})
+  }
+  cooldown=weapon.delay/(1+.065*(level-1))
+ }
+ function spawn(){
+  spawned++
+  const boss=wave%3===0&&spawned===total
+  const runner=!boss&&wave>=2&&spawned%4===0
+  const hp=Math.ceil((2+wave*.85)*(boss?4:runner?.68:1))
+  const lane=randomInt(0,5)
+  enemies.push({x:40+lane*64,y:0,r:boss?33:runner?17:21,hp,max:hp,
+   speed:(30+wave*3.4)*(boss?.67:runner?1.52:1),boss,runner,ice:0,hit:0})
+  delay=Math.max(.35,1.35-wave*.07)
+ }
+ function damage(z,power){
+  if(z.hp<=0)return
+  z.hp-=power
+  z.hit=.09
+  if(selected===2)z.ice=1.6
+  if(z.hp>0)return
+  const reward=z.boss?20:z.runner?5:3
+  wallet.coins+=reward
+  saveArcade()
+  main.querySelector('.cash').textContent='🪙 '+wallet.coins
+  main.querySelector('.kills').textContent=++kills+' / '+total
+  effects.push({x:z.x,y:z.y,t:.65,label:'+'+reward+' 🪙'})
+  tone(720)
+ }
+ function step(dt){
+  elapsed+=dt;delay-=dt;cooldown-=dt;flash-=dt
+  if(spawned<total&&delay<=0)spawn()
+  if(held!==null&&cooldown<=0)fire()
+  for(const z of enemies){
+   z.y+=z.speed*dt*(z.ice>0?.4:1)
+   z.hit-=dt;z.ice-=dt
+  }
+  for(let i=shots.length-1;i>=0;i--){
+   const s=shots[i]
+   s.x+=s.vx*dt;s.y+=s.vy*dt
+   const target=enemies.find(z=>z.hp>0&&Math.hypot(s.x-z.x,s.y-z.y)<z.r+7)
+   if(target){
+    const power=weapon.power+level-1
+    damage(target,power)
+    if(selected===2){
+     effects.push({x:target.x,y:target.y,t:.32})
+     for(const z of enemies)if(z!==target&&Math.hypot(z.x-target.x,z.y-target.y)<85)damage(z,Math.ceil(power*.65))
+    }
+   }
+   if(target||s.y<0||s.x<0||s.x>400)shots.splice(i,1)
+  }
+  for(let i=enemies.length-1;i>=0;i--){
+   const z=enemies[i]
+   if(z.hp<=0)enemies.splice(i,1)
+   else if(z.y+z.r>=446){
+    enemies.splice(i,1)
+    lives=Math.max(0,lives-(z.boss?3:1));flash=.18;tone(160)
+    main.querySelector('.hp').textContent='♥'.repeat(lives)
+   }
+  }
+  for(let i=effects.length-1;i>=0;i--)if((effects[i].t-=dt)<=0)effects.splice(i,1)
+ }
+ function rect(x,y,w,h,color,r=0){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ }
+ function dot(x,y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+ }
+ function zombie(z){
+  const skin=z.hit>0?'white':z.ice>0?'#84edff':z.boss?'#db93ff':z.runner?'#ff9b60':'#a3ee70'
+  const stride=Math.sin(elapsed*z.speed*.22+z.x)
+  ctx.save()
+  ctx.translate(z.x,z.y);ctx.scale(z.r/21,z.r/21)
+  rect(-18,20,36,7,'#12162e88',3)
+  for(const s of [-1,1]){
+   rect(s*8-5,11+stride*4*s,10,14,'#182240',3)
+   rect(s*17-4,5-stride*3*s,8,13,skin,4)
+  }
+  rect(-13,0,26,18,z.runner?'#b34256':'#6157b2',5)
+  ctx.rotate(stride*.1)
+  rect(-21,-24,42,33,'#18213b',10)
+  rect(-19,-22,38,29,skin,8)
+  rect(-16,-23,25,5,'#385566',2)
+  rect(-10,-19,5,4,'#385566')
+  for(const s of [-1,1]){
+   dot(9*s,-9,6.6,'#253656');dot(9*s,-9,5.2,z.boss?'#ff555b':'white')
+   dot(9*s,-7,2.4,'#253656')
+  }
+  rect(-7,0,14,5,'#263354',2);rect(-4,0,4,3,'white')
+  if(z.boss){
+   rect(-15,-28,30,7,'#ffc946')
+   for(const x of [-12,0,12])dot(x,-29,4,'#ffe068')
+  }
+  rect(-19,-39,38,4,'#1d2244')
+  rect(-19,-39,38*z.hp/z.max,4,skin)
+  ctx.restore()
+ }
+ const night=ctx.createLinearGradient(0,0,0,500)
+ night.addColorStop(0,'#262058');night.addColorStop(.28,'#985292');night.addColorStop(1,'#213859')
+ function draw(){
+  rect(0,0,400,500,night)
+  for(let i=0;i<36;i++)dot(i*67%400,i*41%99,1,'#fff7d9')
+  dot(314,62,38,'#ffecac')
+  for(let i=0;i<16;i++){
+   const y=65+i*43%61
+   rect(i*26,y,25,150-y,'#272458')
+   for(let j=0;j<3;j++)rect(i*26+6,y+9+j*14,5,6,'#ed94b2')
+  }
+  rect(0,145,400,355,'#343564')
+  for(let x=8;x<400;x+=64)rect(x,145,2,300,'#46497b')
+  for(let y=150;y<445;y+=52)rect(0,y,400,2,'#46497b')
+  rect(0,446,400,54,'#181f3b')
+  rect(0,446,400,4,flash>0?'#ff6587':'#6dcaff')
+  for(const z of enemies)zombie(z)
+  for(const s of shots){
+   dot(s.x,s.y,10,weapon.color+'55');dot(s.x,s.y,6,weapon.color);dot(s.x,s.y,3,'white')
+  }
+  for(const f of effects){
+   if(f.label){
+    ctx.font='bold 22px sans-serif';ctx.fillStyle='#ffdc59'
+    ctx.fillText(f.label,f.x-25,Math.max(28,f.y-60*(.65-f.t)))
+   }else dot(f.x,f.y,85*(1-f.t/.32),'#8fdbff55')
+  }
+  ctx.save();ctx.translate(200,469);ctx.rotate(angle)
+  rect(0,-10,38,20,'#655da0',6);rect(30,-12,8,24,weapon.color,3)
+  dot(0,0,26,'#59538e');dot(0,0,20,'#222c56');dot(0,0,13,weapon.color)
+  ctx.restore()
+ }
+ function loop(now){
+  if(!canvas.isConnected||paused)return
+  const dt=Math.max(0,Math.min(.04,(now-previous)/1000))
+  previous=now
+  step(dt);draw()
+  if(!lives)return shop('Zkus to znovu!')
+  if(spawned===total&&!enemies.length){
+   wallet.best=wave;wallet.wave++;saveArcade();tone(940)
+   return shop('Vlna '+wave+' zdolána!')
+  }
+  arcadeFrame=requestAnimationFrame(loop)
+ }
+ arcadeFrame=requestAnimationFrame(loop)
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)main.querySelector('.arenaHead button[aria-label="Pauza"]')?.click()
+})
 update()
 home()
