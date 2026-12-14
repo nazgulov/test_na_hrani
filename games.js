@@ -1,0 +1,544 @@
+const main=document.querySelector('main'), sound=document.querySelector('#sound')
+const use=(id,x,y,s=1,r=0,color='')=>`<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" color="${color}"/>`
+const shapes=[
+'<circle r="44" fill="#ff796e"/>',
+'<rect x="-41" y="-41" width="82" height="82" rx="14" fill="#45b4fa"/>',
+'<path d="M-46 25L-10 -40Q0 -57 10 -40L46 25Q54 41 36 41H-36Q-54 41 -46 25" fill="#ffca37"/>'
+]
+const shape=(i,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${shapes[i]}${use('face',0,i===2?10:1,.85)}</g>`
+const art=[
+use('bubble',69,138,.62,0,'#ffb0ca')+use('bubble',239,64,.55,0,'#af9aff')+use('bubble',148,97,1.12,0,'#57d6ff')+use('face',148,97,1.18)+use('bubble',222,163,.29,0,'#65e6da')+use('bubble',57,45,.22,0,'#fff'),
+`<g transform="translate(104 99) rotate(-14)"><rect x="-59" y="-72" width="118" height="150" rx="19" fill="#9875db"/><rect x="-59" y="-75" width="118" height="148" rx="19" fill="white"/><rect x="-52" y="-68" width="104" height="134" rx="14" fill="#ab87f5"/><text text-anchor="middle" y="33" fill="white" style="font:96px baloo-2">?</text></g>
+<g transform="translate(192 109) rotate(12)"><rect x="-59" y="-70" width="118" height="150" rx="19" fill="#bda5e5"/><rect x="-59" y="-75" width="118" height="150" rx="19" fill="white"/><rect x="-52" y="-68" width="104" height="136" rx="14" fill="#ffe5c0"/>${use('fox',0,2)}</g>`,
+shape(2,151,66,1.12,5)+shape(0,98,142,1.04,-10)+shape(1,201,142,1.07,10)
+]
+const games=[
+['Bublinky','Motorika','#159de1','#087dc2','#c9f0ff'],
+['Pexeso','Paměť','#9060e6','#7340c5','#ebdfff'],
+['Co dál?','Logika','#ef8130','#d46020','#ffe8c5']
+]
+const theme=i=>`--c:${games[i][2]};--dark:${games[i][3]};--bg:${games[i][4]}`
+let score=0, mute=false, audio, timer, game, progress
+try{score=Number(localStorage.hravik)||0;mute=localStorage.quiet==='true'}catch{}
+function update(){
+ document.querySelector('#score span').textContent=score
+ sound.ariaLabel=mute?'Zapnout zvuk':'Vypnout zvuk'
+ sound.innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"><path fill="currentColor" stroke-linejoin="round" d="M3 10H7L13 5V21L7 16H3Z"/><path d="${mute?'M18 10L24 16M24 10L18 16':'M17 9Q21 13 17 17M21 5Q28 13 21 21'}"/></svg>`
+ try{localStorage.hravik=score;localStorage.quiet=mute}catch{}
+}
+function tone(hz=560){
+ if(mute||!window.AudioContext)return
+ audio??=new AudioContext()
+ audio.resume()
+ const o=audio.createOscillator(),v=audio.createGain()
+ o.frequency.value=hz
+ v.gain.value=.12
+ v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.3)
+ o.connect(v).connect(audio.destination)
+ o.start();o.stop(audio.currentTime+.31)
+}
+sound.onclick=()=>{mute=!mute;update()
+ if(mute)pronunciation.pause()
+ else if(main.querySelector('.listen'))main.querySelector('.listen').click()
+ else tone()}
+const rays='<svg viewBox="0 0 40 40"><path d="M32 11L26 1M23 23L6 15M21 34L10 36" stroke="#ffbb27" stroke-width="6" stroke-linecap="round"/></svg>'
+const play='<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 3Q1 0 4 1L16 8Q19 10 16 12L4 19Q1 20 1 17" fill="white"/></svg>Hrát'
+let school=true
+function home(){
+ pronunciation.pause()
+ stopFlight()
+ clearTimeout(timer)
+ main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
+ if(school)showDaily()
+ main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
+ main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
+ window.scrollTo(0,0)
+}
+document.querySelector('#brand').onclick=home
+
+const goals=[10,4,5,6,5,3,5,6]
+const shuffle=items=>{
+ for(let i=items.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[items[i],items[j]]=[items[j],items[i]]
+ }
+ return items
+}
+function start(i){
+ clearTimeout(timer)
+ tone()
+ game=i
+ progress=0
+ main.innerHTML=`<section class="panel" style="${theme(i)}"><div class="row"><button>← Hry</button><span aria-live="polite">0 / ${goals[i]}</span></div><h1>${games[i][0]}</h1><p aria-live="polite"></p><div id="area"></div></section>`
+ main.querySelector('button').onclick=home
+ ;[bubbles,memory,pattern,numbers,numbers,writing,words,english][i](main.querySelector('#area'))
+ window.scrollTo(0,0)
+}
+function advance(){
+ progress++
+ tone(460+progress*48)
+ main.querySelector('.row span').textContent=progress+' / '+goals[game]
+ if(progress<goals[game])return true
+ score++;update()
+ if(game>=3)completeDaily(game)
+ main.querySelector('#area').inert=true
+ timer=setTimeout(()=>{
+  tone(980)
+  main.querySelector("#area").inert=false
+  main.querySelector('h1').textContent='Výborně!'
+  main.querySelector('p').textContent='Máš další hvězdičku!'
+  main.querySelector('#area').innerHTML=`<svg width="145" height="145" viewBox="-35 -35 70 70">${use('star',0,0)+use('face',0,5,.46)}</svg><button class="play">Hrát znovu</button>`
+  main.querySelector('.play').onclick=()=>start(game)
+  if(game>=3)rewardLink()
+ },480)
+ return false
+}
+function bubbles(area){
+ main.querySelector('p').textContent='Ťukni na bublinku a nech ji prasknout.'
+ area.className='field'
+ const b=document.createElement('button')
+ b.className='pop'
+ b.ariaLabel='Prasknout bublinku'
+ area.append(b)
+ function move(){
+  b.style.left=(progress%2?54:0)+Math.random()*15+'%'
+  b.style.top=Math.random()*52+'%'
+  b.innerHTML=`<svg viewBox="-62 -62 124 124">${use('bubble',0,0,1,0,['#56ccff','#fb9bc4','#ad9bff'][progress%3])+use('face',0,0)}</svg>`
+ }
+ move()
+ b.onclick=()=>{if(advance())move();else b.remove()}
+}
+function memory(area){
+ main.querySelector('p').textContent='Otoč dvě kartičky a najdi stejné obrázky.'
+ area.className='board'
+ area.style.gridTemplateColumns='repeat(4,1fr)'
+ let first,locked=false
+ const pictures=['🐶','🐸','🦊','🐼']
+ shuffle([...pictures,...pictures]).forEach((pic,i)=>{
+  const b=document.createElement('button')
+  function hide(){b.textContent='?';b.ariaLabel='Karta '+(i+1)}
+  hide()
+  area.append(b)
+  b.onclick=()=>{
+   if(locked||first===b)return
+   b.textContent=pic;b.ariaLabel=pic
+   if(!first){first=b;tone(400);return}
+   if(first.textContent===pic){
+    for(const card of [first,b]){card.disabled=true;card.className='tile matched'}
+    first=null;advance()
+   }else{
+    locked=true;tone(290)
+    timer=setTimeout(()=>{hide();first.textContent='?';first.ariaLabel='Karta '+(Array.from(area.children).indexOf(first)+1);first=null;locked=false},950)
+   }
+  }
+  b.className='tile'
+ })
+}
+function pattern(area){
+ const message=main.querySelector('p')
+ message.textContent='Který tvar patří místo otazníku?'
+ const order=shuffle([0,1,2])
+ const series=['010101','010101','012012','001001','011011'][progress].split('').map(n=>order[n])
+ const icon=i=>`<svg viewBox="-55 -55 110 110">${shape(i,0,0)}</svg>`
+ const answer=series.pop()
+ area.innerHTML=`<div class="sequence">${series.map(icon).join('')}<span>?</span></div><div class="choices">${['Kruh','Čtverec','Trojúhelník'].map((name,i)=>`<button aria-label="${name}">${icon(i)}</button>`).join('')}</div>`
+ area.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  if(i!==answer){message.textContent='Zkus jiný tvar.';tone(290);return}
+  b.classList.add('matched')
+  area.querySelector('span').outerHTML=icon(i)
+  area.querySelector('.choices').inert=true
+  message.textContent='Správně!'
+  if(advance())timer=setTimeout(()=>pattern(area),680)
+ })
+}
+games.push(
+ ['Počítání','Plus a minus do 20','#168fcf','#087dc2','#c9f0ff'],
+ ['Číselné řady','Doplň číslo','#108e7b','#087669','#c0f4e3'],
+ ['Písmenka','Psaní prstem','#9560df','#7340c5','#ebdfff'],
+ ['Slovíčka','Poskládej slovo','#e76a40','#c75132','#ffe1c9']
+)
+function block(symbol,x,y,angle,color,size=1){
+ return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+ <rect x="-45" y="-45" width="90" height="96" rx="19" fill="#334477" opacity=".19"/>
+ <rect x="-45" y="-45" width="90" height="90" rx="19" fill="${color}" stroke="white" stroke-width="5"/>
+ <text y="12" text-anchor="middle" fill="white" style="font:66px baloo-2">${symbol}</text>${use('face',0,25,.5)}</g>`
+}
+const pink='#ff7486',blue='#429ff3',gold='#ffb226',teal='#28bd9b'
+art.push(
+ block('+',88,89,-14,blue,1.22)+block('−',209,115,13,pink,1.16)+use('star',167,46,.74,12),
+ block('2',65,138,-9,teal,.86)+block('4',149,103,0,blue,.86)+block('?',235,68,9,gold,.86),
+ `<g transform="rotate(-8 132 105)"><rect x="61" y="23" width="141" height="166" fill="white" rx="19"/><path d="M72 54H191M72 154H191" stroke="#bae0ff" stroke-width="4"/><path d="M93 151L131 58L169 151M107 119H155" stroke="#a27af3" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>
+ <g transform="translate(239 40) rotate(29)"><rect x="-17" y="-16" width="34" height="44" rx="10" fill="${pink}"/><path d="M-17 113L0 149 17 113" fill="#ffc899"/><path d="M-7 134L0 149 7 134" fill="#363557"/><rect x="-17" y="10" width="34" height="105" fill="${gold}"/>${use('face',0,59,.43)}</g>`,
+ use('fox',150,69,1.2)+block('L',68,143,-8,pink,.82)+block('E',150,146,0,gold,.82)+block('S',232,139,8,teal,.82)
+)
+const randomInt=(min,max)=>min+Math.floor(Math.random()*(max-min+1))
+function praise(area,next){
+ area.inert=true
+ main.querySelector('p').textContent='Správně!'
+ if(advance())timer=setTimeout(()=>{area.inert=false;next(area)},850)
+}
+function numbers(area){
+ const message=main.querySelector('p')
+ let answer,task,step=1
+ if(game===3){
+  const limit=progress<3?10:20
+  const sum=randomInt(limit===10?5:12,limit)
+  const part=randomInt(2,sum-2)
+  const minus=progress%2===1
+  answer=minus?sum-part:sum
+  task=minus?sum+' − '+part:part+' + '+(sum-part)
+  task+=' = <b>?</b>'
+  message.textContent='Vyber správný výsledek.'
+ }else{
+  step=[1,2,-1,3,-2][progress]
+  const first=randomInt(0,20-4*Math.abs(step))+(step<0?-4*step:0)
+  const hole=progress<2?4:randomInt(1,3)
+  answer=first+hole*step
+  task=Array.from({length:5},(_,i)=>i===hole?'<b>?</b>':'<span>'+(first+i*step)+'</span>').join('')
+  message.textContent='Které číslo chybí v řadě?'
+ }
+ const options=new Set([answer])
+ while(options.size<4)options.add(randomInt(Math.max(0,answer-4),Math.min(20,answer+4)))
+ area.innerHTML=`<div class="task ${game===4?'series':''}">${task}</div><div class="keys">${shuffle([...options]).map(n=>`<button>${n}</button>`).join('')}</div>`
+ area.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(Number(b.textContent)!==answer){
+   tone(280);b.disabled=true
+   message.textContent=game===4?`Zkus ${step>0?'přičítat':'odečítat'} ${Math.abs(step)}.`:'Zkus to ještě jednou.'
+   return
+  }
+  b.className='matched'
+  area.querySelector('b').textContent=answer
+  praise(area,numbers)
+ })
+}
+const vocabulary=[
+ ['🐕 PES','🦁 LEV','🐂 BÝK','👃 NOS','🏠 DŮM','🧀 SÝR'],
+ ['🐟 RYBA','🦉 SOVA','🐐 KOZA','🐸 ŽÁBA','🐌 ŠNEK','🌹 RŮŽE'],
+ ['🐱 KOČKA','🍋 CITRON','🍎 JABLKO','🦊 LIŠKA','🐼 PANDA','🚀 RAKETA']
+]
+function words(area){
+ if(!progress)area.deck=vocabulary.flatMap((list,i)=>shuffle([...list]).slice(0,i===2?1:2))
+ const [picture,word]=area.deck[progress].split(' ')
+ const message=main.querySelector('p')
+ message.textContent='Ťukej na písmena ve správném pořadí.'
+ const letters=shuffle([...word])
+ if(letters.join('')===word)letters.push(letters.shift())
+ area.innerHTML=`<div class="picture">${picture}</div><div class="slots">${[...word].map(()=>'<span>_</span>').join('')}</div>
+ <div class="keys">${letters.map(l=>`<button>${l}</button>`).join('')}</div><button class="hint">Nápověda</button>`
+ const slots=area.querySelectorAll('.slots span')
+ let index=0
+ function hint(){
+  message.textContent='Najdi písmeno '+word[index]+'.'
+  slots[index].textContent=word[index]
+  slots[index].style.color='#9d9fb7'
+ }
+ area.querySelector('.hint').onclick=hint
+ area.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{
+  if(b.textContent!==word[index]){tone(280);hint();return}
+  slots[index].style.color=''
+  slots[index].textContent=word[index++]
+  b.disabled=true
+  if(index===word.length)praise(area,words)
+  else{tone();message.textContent='Které písmeno je další?'}
+ })
+}
+// Each path is one pen stroke on a 240 × 240 writing pad.
+const strokes={
+ A:['M48 193L120 55L192 193','M81 130H159'],
+ B:['M68 55V193','M68 55H124C201 55 201 121 124 121H68','M68 121H133C210 121 210 193 133 193H68'],
+ C:['M178 78C140 27 52 54 52 124S140 221 178 170'],
+ D:['M65 55V193','M65 55H105C211 55 211 193 105 193H65'],
+ E:['M72 55V193H175','M72 55H175','M72 122H155'],
+ F:['M72 55V193','M72 55H175','M72 122H155'],
+ G:['M178 78C140 27 52 54 52 124S140 216 181 174V128H128'],
+ H:['M62 55V193','M178 55V193','M62 123H178'],
+ I:['M120 55V193'],
+ J:['M170 55V144C170 210 64 210 64 144'],
+ K:['M65 55V193','M175 55L65 134','M112 100L183 193'],
+ L:['M72 55V193H175'],
+ M:['M45 193V55L120 165L195 55V193'],
+ N:['M60 193V55L180 193V55'],
+ O:['M120 55C31 55 31 193 120 193S209 55 120 55'],
+ P:['M70 55V193','M70 55H132C203 55 203 134 132 134H70'],
+ Q:['M120 55C31 55 31 193 120 193S209 55 120 55','M137 149L191 203'],
+ R:['M70 55V193','M70 55H132C203 55 203 131 132 131H70','M125 131L183 193'],
+ S:['M176 76C153 41 63 48 63 89S177 111 177 157S85 205 58 170'],
+ T:['M50 55H190','M120 55V193'],
+ U:['M62 55V136C62 213 178 213 178 136V55'],
+ V:['M50 55L120 193L190 55'],
+ W:['M30 55L78 193L120 80L162 193L210 55'],
+ X:['M60 55L180 193','M180 55L60 193'],
+ Y:['M55 55L120 126L185 55','M120 126V193'],
+ Z:['M60 55H180L60 193H180']
+}
+for(const letter of 'ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'){
+ const base=letter.normalize('NFD')[0]
+ const mark=letter==='Ů'?'M120 14a12 12 0 1 0 .1 0':
+  'ÁÉÍÓÚÝ'.includes(letter)?'M139 13L106 35':'M95 14L120 35L145 14'
+ strokes[letter]=[...strokes[base],mark]
+}
+function writing(area){
+ if(!progress)area.letters=Object.keys(strokes).sort((a,b)=>a.localeCompare(b,'cs'))
+ const message=main.querySelector('p')
+ const letter=area.letters[progress]
+ const options=area.letters.slice(progress).map(l=>`<option>${l}</option>`).join('')
+ area.innerHTML=`<div class="tools"><label>Písmeno <select>${options}</select></label><button>Od začátku</button></div>
+ <svg class="pad" viewBox="0 0 240 240" aria-label="Obtáhni ${letter}">
+ <path d="M10 55H230M10 124H230M10 193H230" stroke="#ded7f4" stroke-dasharray="4 4"/>
+ ${strokes[letter].map(d=>`<path class="guide" d="${d}"/>`).join('')}
+ <path class="ink"/><circle r="10" fill="#16af83" stroke="white" stroke-width="2"/></svg>`
+ const select=area.querySelector('select')
+ select.onchange=()=>{
+  const idx=area.letters.indexOf(select.value)
+  area.letters.splice(idx,1)
+  area.letters.splice(progress,0,select.value)
+  writing(area)
+ }
+ area.querySelector('button').onclick=()=>writing(area)
+ const pad=area.querySelector('.pad'),dot=pad.querySelector('circle'),ink=pad.querySelector('.ink')
+ const paths=pad.querySelectorAll('.guide')
+ let stroke=0,offset,length,active=null
+ function mark(){
+  const point=paths[stroke].getPointAtLength(offset)
+  dot.setAttribute('cx',point.x)
+  dot.setAttribute('cy',point.y)
+  ink.style.strokeDasharray=offset+' 1000'
+ }
+ function begin(){
+  offset=0
+  length=paths[stroke].getTotalLength()
+  paths[stroke].classList.add('current')
+  ink.setAttribute('d',paths[stroke].getAttribute('d'))
+  message.textContent='Táhni od zeleného bodu po fialové čáře.'
+  mark()
+ }
+ begin()
+ function point(e){
+  return new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse())
+ }
+ pad.onpointerdown=e=>{
+  if(active!==null||stroke>=paths.length)return
+  const p=point(e),start=paths[stroke].getPointAtLength(offset)
+  if(Math.hypot(p.x-start.x,p.y-start.y)>19)return
+  active=e.pointerId
+  pad.setPointerCapture(active)
+ }
+ pad.onlostpointercapture=e=>{if(active===e.pointerId)active=null}
+ pad.onpointermove=e=>{
+  if(active!==e.pointerId)return
+  const p=point(e),path=paths[stroke]
+  // Search only the next section so a finger cannot skip a loop or corner.
+  let distance=17,best=offset
+  for(let n=offset;n<=Math.min(length,offset+32);n+=1){
+   const q=path.getPointAtLength(n)
+   const d=Math.hypot(p.x-q.x,p.y-q.y)
+   if(d<distance){distance=d;best=n}
+  }
+  offset=best
+  mark()
+  if(length-offset>6)return
+  active=null
+  path.classList.add('done')
+  if(++stroke<paths.length){tone();begin();return}
+  dot.remove()
+  praise(area,writing)
+ }
+}
+
+const englishWords=[
+ ['cat','kočka','🐱'],['dog','pes','🐶'],['lion','lev','🦁'],
+ ['fish','ryba','🐟'],['rabbit','králík','🐰'],['horse','kůň','🐴'],
+ ['bird','pták','🐦'],['frog','žába','🐸'],['bee','včela','🐝'],
+ ['duck','kachna','🦆'],['apple','jablko','🍎'],['orange','pomeranč','🍊'],
+ ['strawberry','jahoda','🍓'],['lemon','citron','🍋'],['carrot','mrkev','🥕'],
+ ['bread','chléb','🍞'],['milk','mléko','🥛'],['cheese','sýr','🧀'],
+ ['cake','dort','🎂'],['egg','vejce','🥚'],['sun','slunce','☀️'],
+ ['moon','měsíc','🌙'],['star','hvězda','⭐'],['tree','strom','🌳'],
+ ['flower','květina','🌷'],['house','dům','🏠'],['car','auto','🚗'],
+ ['train','vlak','🚂'],['ball','míč','⚽'],['book','kniha','📖']
+]
+games.push(['Angličtina','Poslech slovíček','#d54e85','#b02b66','#ffe0ee'])
+art.push(`<g transform="rotate(-7 150 100)">
+ <path d="M75 26H225Q257 26 257 58V112Q257 144 225 144H138L87 176L94 144H75Q43 144 43 112V58Q43 26 75 26" fill="white"/>
+ <text x="150" y="106" text-anchor="middle" fill="#d54e85" style="font:67px baloo-2">Hello!</text></g>
+ ${use('fox',202,157,1.08,9)}`)
+const pronunciation=new Audio()
+function english(area){
+ if(!progress)area.lesson=shuffle([...englishWords]).slice(0,goals[game])
+ const target=area.lesson[progress]
+ const [word,translation]=target
+ const choices=shuffle([target,...shuffle(englishWords.filter(item=>item!==target)).slice(0,2)])
+ const message=main.querySelector('p')
+ message.textContent='Poslechni si slovíčko a vyber obrázek.'
+ area.innerHTML=`<button class="listen" aria-label="Přehrát výslovnost"><span aria-hidden="true">🔊</span><span lang="en">${word}</span></button>
+ <div class="answers">${choices.map(([,cz,pic])=>`<button aria-label="${cz}">${pic}</button>`).join('')}</div>
+ <div class="meaning" aria-live="polite"></div><button class="play next" hidden>${progress+1===goals[game]?'Dokončit':'Další slovíčko →'}</button>`
+ const listen=area.querySelector('.listen')
+ const next=area.querySelector('.next')
+ pronunciation.src='speech/'+word+'.mp3'
+ function speak(){
+  if(mute){mute=false;update()}
+  pronunciation.currentTime=0
+  pronunciation.play().catch(error=>{
+   if(error.name!=='AbortError'&&listen.isConnected)message.textContent='Zvuk se nepodařilo přehrát. Zkus reproduktor.'
+  })
+ }
+ listen.onclick=speak
+ if(!mute)speak()
+ else message.textContent='Ťukni na reproduktor pro poslech.'
+ const buttons=area.querySelectorAll('.answers button')
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  if(choices[i]!==target){
+   b.disabled=true
+   message.textContent='Zkus jiný obrázek.'
+   if(!mute)speak()
+   return
+  }
+  buttons.forEach(option=>option.disabled=true)
+  b.className='matched'
+  message.textContent='Správně! Zopakuj slovíčko nahlas.'
+  area.querySelector('.meaning').textContent=translation
+  next.hidden=false
+  if(!mute)speak()
+ })
+ next.onclick=()=>{
+  pronunciation.pause()
+  if(advance())english(area)
+ }
+}
+
+const exercises=[3,4,5,6,7]
+const sessionDays=new Map()
+const today=()=>new Date().toDateString()
+function completeDaily(id){
+ const date=today()
+ sessionDays.set(id,date)
+ try{localStorage.setItem('hravik.daily.'+id,date)}catch{}
+}
+function completed(id){
+ let date=sessionDays.get(id)
+ try{date=localStorage.getItem('hravik.daily.'+id)??date}catch{}
+ return date===today()
+}
+const unlocked=()=>exercises.every(completed)
+const bee=`<g>
+ <path d="M-12 -6Q-25 -25 -11 -24Q-4 -24 0 -7Q0 -24 10 -21Q18 -16 6 -6" fill="#fff" stroke="#80c7de" stroke-width="1.5"/>
+ <ellipse rx="18" ry="13" fill="#ffca34" stroke="#e59623" stroke-width="1.5"/>
+ <path d="M-11 -9Q-14 0 -11 9M-3 -12Q-7 0 -3 12" fill="none" stroke="#52384e" stroke-width="5"/>
+ <circle cx="10" cy="-3" r="2.5" fill="#302b48"/><ellipse cx="6" cy="3" rx="3" ry="2" fill="#ff8376"/>
+ <path d="M11 5q3 3 6 -1" stroke="#302b48" fill="none" stroke-width="1.6"/>
+</g>`
+function showDaily(){
+ const cards=main.querySelector('.school')
+ const done=exercises.filter(completed)
+ const ready=done.length===exercises.length
+ cards.querySelectorAll('.card').forEach((card,i)=>{
+  if(done.includes(exercises[i]))card.insertAdjacentHTML('beforeend','<span class="tick" aria-label="Dnes splněno">✓</span>')
+ })
+ cards.insertAdjacentHTML('beforebegin',`<section class="daily">
+ <svg viewBox="-35 -32 70 55" aria-hidden="true">${use('flower',-23,13,.44)+bee}</svg>
+ <div><h2>Včelí let</h2><span>${ready?'Dnes máš splněno!':'Dokonči všech pět her a odemkni let.'}</span></div>
+ <button ${ready?'':'disabled'}>${ready?'▶ Letět':'🔒 '+done.length+' / '+exercises.length}</button></section>`)
+ main.querySelector('.daily button').onclick=flight
+}
+function rewardLink(){
+ const area=main.querySelector('#area')
+ const next=exercises.find(i=>!completed(i))
+ area.insertAdjacentHTML('beforeend','<button class="hint reward"></button>')
+ const link=area.querySelector('.reward')
+ link.textContent=next?'Další hra · '+games[next][0]:'🐝 Včelí let je otevřený!'
+ link.onclick=()=>next?start(next):flight()
+}
+let day=today(),frame
+function stopFlight(){
+ cancelAnimationFrame(frame)
+ document.body.classList.remove('flying')
+}
+function refreshDay(){
+ const changed=day!==today()
+ day=today()
+ if(main.querySelector('.daily')||(main.querySelector('.flight')&&!unlocked()))home()
+ else if(changed&&main.querySelector('.reward')){main.querySelector('.reward').remove();rewardLink()}
+}
+window.addEventListener('storage',e=>{if(e.key?.startsWith('hravik.daily.'))refreshDay()})
+setInterval(()=>{if(day!==today())refreshDay()},1000)
+document.addEventListener('visibilitychange',()=>{if(day!==today())refreshDay()})
+
+function flight(){
+ stopFlight()
+ if(!unlocked())return home()
+ clearTimeout(timer)
+ document.body.classList.add('flying')
+ main.innerHTML=`<section class="panel flight">
+ <div class="row"><button>← Hry</button><h1>Včelí let</h1><strong>🌼 <span>0</span></strong></div>
+ <button class="sky" aria-label="Mávni křídly">
+ <svg viewBox="0 0 360 460" aria-hidden="true">
+ <circle cx="292" cy="65" r="38" fill="#fff2a6"/>
+ ${use('cloud',32,108,.8)+use('cloud',233,262,.7)+use('cloud',122,171,.38)}
+ <ellipse cx="65" cy="500" rx="280" ry="105" fill="#b0eab6"/>
+ <ellipse cx="335" cy="500" rx="225" ry="130" fill="#80d7ad"/>
+ <g class="garden"></g><g class="flyer" transform="translate(82 230)">${bee}</g>
+ </svg><span>Ťukni a leť!</span></button>
+ <p>Každým ťuknutím vzlétneš. Proleť mezi květy.</p></section>`
+ window.scrollTo(0,0)
+ const sky=main.querySelector('.sky'),flyer=sky.querySelector('.flyer'),garden=sky.querySelector('.garden')
+ const prompt=sky.querySelector('span'),count=main.querySelector('strong span')
+ main.querySelector('.row button').onclick=home
+ let y=230,v=0,points=0,last=0,running=false,center=230
+ const gates=[]
+ function gate(x){
+  const gap=Math.max(73,98-points*2)
+  const el=document.createElementNS('http://www.w3.org/2000/svg','g')
+  const top=center-gap,bottom=center+gap
+  el.innerHTML=`<path d="M0 0V${top}M0 460V${bottom}" stroke="#39ae79" stroke-width="22"/>
+  <path d="M-5 0V${top}M-5 460V${bottom}" stroke="#75d989" stroke-width="5"/>
+  ${use('flower',0,top,1.3)+use('flower',0,bottom,1.3)}`
+  garden.append(el)
+  gates.push({el,x,top,bottom})
+  center=Math.max(145,Math.min(315,center+randomInt(-74,74)))
+ }
+ function finish(){
+  running=false
+  tone(300)
+  prompt.hidden=false
+  prompt.textContent='Zkusit znovu ↻'
+  main.querySelector('p').textContent='Počet průletů: '+points
+  sky.ariaLabel='Zkusit znovu'
+  sky.onclick=()=>flight()
+ }
+ function animate(now){
+  if(!sky.isConnected)return
+  const dt=Math.min(.04,(now-last)/1000)
+  last=now
+  v+=635*dt
+  y+=v*dt
+  flyer.setAttribute('transform',`translate(82 ${y}) rotate(${Math.min(40,v*.12)})`)
+  if(y<12||y>448)return finish()
+  if(gates[0]?.x < -32)gates.shift().el.remove()
+  if(!gates.length||gates.at(-1).x<160)gate(390)
+  for(const g of gates){
+   g.x-=Math.min(144,94+points*3)*dt
+   g.el.setAttribute('transform',`translate(${g.x} 0)`)
+   const dx=Math.abs(g.x-82)
+   const dy=Math.min(y-g.top,g.bottom-y)
+   if((dx<23&&dy<0)||Math.hypot(dx,dy)<37)return finish()
+   if(!g.passed&&g.x<44){
+    g.passed=true
+    count.textContent=++points
+    tone(820)
+   }
+  }
+  frame=requestAnimationFrame(animate)
+ }
+ sky.onclick=()=>{
+  if(!unlocked())return home()
+  v=-226
+  if(running)return
+  running=true
+  prompt.hidden=true
+  last=performance.now()
+  frame=requestAnimationFrame(animate)
+ }
+}
+update()
+home()
