@@ -119,7 +119,7 @@ nav button[aria-pressed=true]{background:#314370;color:white;box-shadow:0 4px #1
 .answers button{width:30%;max-width:152px;aspect-ratio:1;padding:0;border-radius:22px;background:#fff9ed;box-shadow:0 5px #f4d895;font-size:clamp(38px,11vw,76px)}
 .answers button:disabled:not(.matched){opacity:.3}
 .meaning{font:32px baloo-2;margin-top:18px}
-.next[hidden]{display:none}
+button[hidden]{display:none}
 @media(min-width:1050px){
  .cards.school{grid-template-columns:repeat(5,1fr);gap:16px}
  .school h2{font-size:clamp(22px,2.1vw,26px)}

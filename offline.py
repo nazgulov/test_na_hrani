@@ -20,7 +20,7 @@ script = (root / 'games.js').read_text().replace(
 )
 script = 'const pronunciationClips=' + json.dumps(clips) + ';\n' + script
 html = (root / 'index.html').read_text().replace(
-    '<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>'
+    '<link rel="stylesheet" href="style.css?v=2">', '<style>' + css + '</style>'
 ).replace(
     '<script src="games.js"></script>', '<script>' + script + '</script>'
 )
