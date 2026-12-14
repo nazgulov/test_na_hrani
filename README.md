@@ -34,3 +34,9 @@ Datum posledního dokončení každé hry se ukládá do localStorage. Bez pří
 Samostatná arkáda pro starší děti v sekci Školáci 6+. Je dostupná i bez denního cvičení a nepočítá se do něj. Hráč podrží prst nebo tlačítko myši nad herní plochou a tažením zamíří. Každá třetí vlna končí obrem, který při průchodu městem vezme všechny tři životy.
 
 Za běžného zombíka získá hráč 3 mince, za rychlíka 5 a za obra 20. Jiskra, Trojhvězda i Mrazík mají deset úrovní. Vylepšení zvyšují sílu a rychlost. Mince, výbava a dosažená vlna se ukládají do místního úložiště prohlížeče. Po prohře se opakuje aktuální vlna.
+
+## Robot Bít
+
+Volná programovací hra pro děti od 6 do 8 let je v sekci Školáci 6+ pod denními hrami. Deset tras učí plánovat pořadí příkazů, otáčet se z pohledu robota a opakovat skupinu kroků. Robot postupuje ve směru modré šipky. Na políčku s krystalem použijte Seber. Příkazy mezi Opakuj a Konec se provedou dvakrát.
+
+Start spustí celý program. Po kroku provede jediný příkaz. Ťuknutím na příkaz v programu jej odeberete. Po úpravě robot začíná z výchozí pozice. Poprvé za každou dokončenou trasu získáte jednu hvězdu. Čísla splněných tras se ukládají do místního úložiště pod klíčem hravik.robot.

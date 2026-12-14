@@ -50,7 +50,7 @@ function home(){
  stopFlight()
  clearTimeout(timer)
  main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
- if(school){showDaily();arcadeCard()}
+ if(school){showDaily();robotCard();arcadeCard()}
  main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
  main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
  window.scrollTo(0,0)
@@ -792,5 +792,169 @@ function battle(){
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)main.querySelector('.arenaHead button[aria-label="Pauza"]')?.click()
 })
+
+// Robot Bít – each dot is a walkable tile, * is a crystal.
+const missions=[
+ ['První krůčky','#####/#####/#>.G#/#####/#####','Přidej dvakrát Krok a stiskni Start.'],
+ ['Za roh','#####/#>..#/###.#/###G#/#####','Po dvou krocích otoč Bíta doprava.'],
+ ['Na vyhlídku','#####/#G###/#.###/#..<#/#####','Bít míří doleva. Po dvou krocích ho otoč vpravo.'],
+ ['Schody','####G/####./##.../##.##/>..##','Střídej otočení vlevo a vpravo.'],
+ ['První krystal','#####/#####/>.*.G/#####/#####','Na žlutém krystalu použij Seber. Pak dojdi k vlajce.'],
+ ['Dvojí poklad','####G/####./#*..*/#.###/#^###','Seber oba krystaly. Otočení neznamená krok.'],
+ ['Dlouhý most','#####/#####/>...G/#####/#####','Zkus 2×, Krok, Konec. Kolik kroků ještě chybí?',5],
+ ['Dvě zatáčky','#####/#####/>.*##/##.##/G.*##','Do 2× vlož dva kroky, Seber a Vpravo. Pak zavři smyčku.',8],
+ ['Cik cak','####G/####./##..*/##.##/>.*##','Najdi dvě stejné části cesty. Na každém rohu s krystalem ho seber.',10],
+ ['Okruh','G...*/####./####./####./>...*','Dvakrát zopakuj cestu ke krystalu, sběr a otočení vlevo. Pak dojdi do cíle.',12]
+]
+const botArt=`<svg viewBox="-50 -50 100 100" aria-hidden="true">
+ <path d="M0 -20V-37" stroke="#26436a" stroke-width="6"/><circle cy="-38" r="8" fill="#ffb331"/>
+ <rect x="-26" y="12" width="52" height="30" rx="10" fill="#176c9c"/>
+ <rect x="-45" y="-10" width="90" height="24" rx="9" fill="#ffad2e"/>
+ <rect x="-37" y="-26" width="74" height="55" rx="17" fill="#43cae5" stroke="#19597d" stroke-width="4"/>
+ <rect x="-30" y="-18" width="60" height="38" rx="13" fill="#1e345c"/>
+ <path d="M-15 -6v8M15 -6v8M-5 8Q0 13 5 8" stroke="#a2fff1" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`
+const commands={F:['↑','Krok'],L:['↶','Vlevo'],R:['↷','Vpravo'],P:['◆','Seber'],B:['2×','Opakuj'],E:[']','Konec']}
+let solved=[]
+try{solved=JSON.parse(localStorage.getItem('hravik.robot'))||[]}catch{}
+function robotCard(){
+ main.insertAdjacentHTML('beforeend',`<button class="robotCard">${botArt}
+ <span><small>PROGRAMOVÁNÍ · 6–8 LET</small><b>Robot Bít</b>Hotovo ${solved.length} z ${missions.length}</span><strong>▶</strong></button>`)
+ main.querySelector('.robotCard').onclick=()=>robot(Math.max(0,missions.findIndex((_,i)=>!solved.includes(i))))
+}
+function robot(index){
+ clearTimeout(timer)
+ const [title,map,hint,limit=20]=missions[index]
+ const cells=map.replaceAll('/','')
+ const startCell=cells.search(/[>v<^]/)
+ const symbols='>v<^'
+ const keys=Object.keys(commands).filter(k=>!('BE'.includes(k)&&index<6)&&!(k==='P'&&!cells.includes('*')))
+ main.innerHTML=`<section class="panel lab">
+ <div class="row"><button class="leave">← Hry</button><select aria-label="Úroveň">${missions.map(([name],i)=>`<option value="${i}" ${index===i?'selected':''}>${i+1}. ${name} ${solved.includes(i)?'✓':''}</option>`).join('')}</select></div>
+ <div class="robotLayout"><div><h1>Robot Bít</h1>
+ <div class="maze">${[...cells].map(c=>`<div class="${c==='#'?'grass':'path'}">${c==='G'?'🏁':c==='*'?'<i>◆</i>':''}</div>`).join('')}
+ <div class="bit">${botArt}<span>➤</span></div></div></div>
+ <div class="desk"><div class="report" role="status"></div>
+ <div class="palette">${keys.map(k=>`<button data-key="${k}"><b>${commands[k][0]}</b>${commands[k][1]}</button>`).join('')}</div>
+ <div class="programTitle"><span>Program <output></output></span><button class="help">💡 Rada</button></div>
+ <div class="code"></div>
+ <div class="controls"><button class="undo" aria-label="Smazat poslední příkaz">⌫</button><button class="clear">Smazat</button><button class="step">Po kroku</button><button class="go">▶ Start</button></div>
+ </div></div></section>`
+ window.scrollTo(0,0)
+ const find=s=>main.querySelector(s)
+ find('.leave').onclick=home
+ find('select').onchange=e=>robot(Number(e.target.value))
+ const bot=find('.bit'),report=find('.report'),code=find('.code'),go=find('.go')
+ let program=[],plan=[],pc=0,pos,dir,stones,running=false,won=false
+ function draw(){
+  bot.style.left=(pos%5)*20+'%'
+  bot.style.top=Math.floor(pos/5)*20+'%'
+  bot.querySelector('span').style.transform='rotate('+dir*90+'deg)'
+  main.querySelectorAll('.maze>div:not(.bit)').forEach((tile,i)=>{
+   const crystal=tile.querySelector('i')
+   if(crystal)crystal.hidden=!stones.has(i)
+   tile.classList.toggle('standing',stones.has(i)&&pos===i)
+  })
+ }
+ function reset(){
+  clearTimeout(timer)
+  plan=[];pc=0;running=false
+  pos=startCell;dir=symbols.indexOf(cells[pos])
+  stones=new Set([...cells].flatMap((c,i)=>c==='*'?[i]:[]))
+  draw()
+  report.textContent=index===0?hint:(stones.size?'Seber všechny ◆ a dojdi k 🏁.':'Dojdi k 🏁. Krok vede ve směru šipky.')
+  render()
+ }
+ function openLoop(){return program.lastIndexOf('B')>program.lastIndexOf('E')}
+ function render(){
+  code.innerHTML=program.map((k,i)=>`<button data-key="${k}" aria-label="Odebrat ${commands[k][1]}" ${running||won?'disabled':''}>${commands[k][0]}</button>`).join('')||'<small>Ťukni na příkaz nahoře.</small>'
+  code.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   if('BE'.includes(program[i])){
+    const other=program[i]==='E'?program.lastIndexOf('B',i):program.indexOf('E',i)
+    if(other>=0)program.splice(other,1)
+    if(other>=0&&other<i)i--
+   }
+   program.splice(i,1)
+   if(program[i-1]==='B'&&program[i]==='E')program.splice(i-1,2)
+   reset()
+  })
+  find('output').textContent=program.length+' / '+limit
+  main.querySelectorAll('.palette button').forEach(b=>{
+   const k=b.dataset.key
+   b.disabled=running||won||program.length>=limit||(k==='B'&&(openLoop()||limit-program.length<3))||
+    (k==='E'&&(!openLoop()||program.at(-1)==='B'))||(openLoop()&&program.length===limit-1&&k!=='E')
+  })
+  find('.clear').disabled=find('.undo').disabled=running||won||!program.length
+  find('.step').disabled=running||won||!program.length
+  go.disabled=!won&&!program.length
+  go.textContent=won?(index===missions.length-1?'Hotovo':'Další →'):running?'■ Stop':pc?'▶ Dál':'▶ Start'
+ }
+ function compile(){
+  let begin=0
+  for(const [i,key] of program.entries()){
+   if(key==='B')begin=plan.length
+   else if(key==='E')plan.push(...plan.slice(begin))
+   else plan.push({key,i})
+  }
+ }
+ function stop(message){
+  running=false;plan=[];pc=0;render()
+  report.textContent=message
+ }
+ function finish(){
+  if(cells[pos]!=='G')return stop('Ještě nejsi u vlajky. Uprav program.')
+  if(stones.size)return stop('Ještě zbývá krystal. Použij Seber přímo na něm.')
+  won=true;tone(920)
+  if(!solved.includes(index)){
+   solved.push(index);score++;update()
+   try{localStorage.setItem('hravik.robot',JSON.stringify(solved))}catch{}
+  }
+  stop(solved.length===missions.length?'Výborně! Všech 10 úkolů je hotových.':'Výborně! Bít je v cíli. ⭐')
+ }
+ function execute(auto){
+  if(openLoop()){report.textContent='Uzavři opakování příkazem Konec.';return}
+  if(!plan.length){reset();compile()}
+  running=auto
+  render()
+  const {key,i}=plan[pc++]
+  const active=code.children[i]
+  active.classList.add('currentCode')
+  code.scrollTop=active.offsetTop-code.offsetTop
+  report.textContent=pc+'. '+commands[key][1]
+  if(key==='F'){
+   const next=pos+[1,5,-1,-5][dir]
+   if(!cells[next]||cells[next]==='#'||Math.abs(next%5-pos%5)>1){
+    stop('Tady cesta nevede. Oprav zvýrazněný krok.')
+    code.children[i].classList.add('wrongCode');tone(230);return
+   }
+   pos=next
+  }else if(key==='P'){
+   if(!stones.delete(pos)){
+    stop('Tady krystal není. Seber ho na žlutém políčku.')
+    code.children[i].classList.add('wrongCode');return
+   }
+   tone(740)
+  }else dir=(dir+(key==='R'?1:3))%4
+  draw()
+  if(pc===plan.length){
+   if(auto)timer=setTimeout(finish,420)
+   else finish()
+  }else if(auto)timer=setTimeout(()=>execute(true),540)
+  else go.textContent='▶ Dál'
+ }
+ main.querySelectorAll('.palette button').forEach(b=>b.onclick=()=>{
+  program.push(b.dataset.key);reset();code.scrollTop=code.scrollHeight
+  if(program.length===limit)report.textContent='Program je plný. Spusť ho nebo odeber příkaz.'
+ })
+ find('.help').onclick=()=>{report.textContent=hint}
+ find('.undo').onclick=()=>{program.pop();reset()}
+ find('.clear').onclick=()=>{program=[];reset()}
+ find('.step').onclick=()=>execute(false)
+ go.onclick=()=>{
+  if(won)return index===missions.length-1?home():robot(index+1)
+  if(running)return reset()
+  execute(true)
+ }
+ reset()
+}
 update()
 home()

@@ -20,9 +20,9 @@ script = (root / 'games.js').read_text().replace(
 )
 script = 'const pronunciationClips=' + json.dumps(clips) + ';\n' + script
 html = (root / 'index.html').read_text().replace(
-    '<link rel="stylesheet" href="style.css?v=2">', '<style>' + css + '</style>'
+    '<link rel="stylesheet" href="style.css?v=3">', '<style>' + css + '</style>'
 ).replace(
-    '<script src="games.js"></script>', '<script>' + script + '</script>'
+    '<script src="games.js?v=3"></script>', '<script>' + script + '</script>'
 )
 credits = (root / 'speech/credits.html').read_text().split('<body>')[1].split('</body>')[0]
 def embed_source(match):

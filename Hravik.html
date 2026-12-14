@@ -139,13 +139,13 @@ button[hidden]{display:none}
 footer{margin:0 auto 20px;font-size:14px}
 footer a{color:#25355c}
 body:has(.panel) footer{display:none}
-.arcadeCard,.arcade{background:linear-gradient(120deg,#1d234a,#443776);color:white;box-shadow:0 6px #171e41}
-.arcadeCard{margin:32px auto;width:100%;max-width:680px;text-align:left;padding:12px 22px;gap:14px;font-size:16px}
-.arcadeCard svg{width:106px;flex-shrink:0}
-.arcadeCard b{display:block;font:32px/1.1 baloo-2}
-.arcadeCard strong{margin-left:auto;background:#98ed84;color:#20274c;border-radius:50%;padding:14px 18px;font-size:24px}
-.arcadeCard small,.arcade small{font-size:14px;color:#c5cfef}
-.arcadeCard small{color:#acee93;letter-spacing:1px}
+:is(.arcadeCard,.robotCard),.arcade{background:linear-gradient(120deg,#1d234a,#443776);color:white;box-shadow:0 6px #171e41}
+:is(.arcadeCard,.robotCard){margin:32px auto;width:100%;max-width:680px;text-align:left;padding:12px 22px;gap:14px;font-size:16px}
+:is(.arcadeCard,.robotCard) svg{width:106px;flex-shrink:0}
+:is(.arcadeCard,.robotCard) b{display:block;font:32px/1.1 baloo-2}
+:is(.arcadeCard,.robotCard) strong{margin-left:auto;background:#98ed84;color:#20274c;border-radius:50%;padding:14px 18px;font-size:24px}
+:is(.arcadeCard,.robotCard) small,.arcade small{font-size:14px;color:#c5cfef}
+:is(.arcadeCard,.robotCard) small{color:#acee93;letter-spacing:1px}
 .arcading main{margin:4px auto 30px}
 .arcading header{padding-block:8px}
 .arcade{max-width:580px;padding:16px}
@@ -170,16 +170,69 @@ body:has(.panel) footer{display:none}
 .arena canvas{display:block;width:100%;touch-action:none;user-select:none;border-radius:18px}
 .resume{position:absolute;top:45%;left:15%;width:70%}
 @media(max-width:740px){
- .arcadeCard{max-width:490px;padding:12px;gap:6px;font-size:13px;border-radius:24px}
- .arcadeCard svg{width:24%}
- .arcadeCard small{font-size:10px}
- .arcadeCard b{font-size:23px}
- .arcadeCard strong{font-size:15px;padding:11px 13px}
+ :is(.arcadeCard,.robotCard){max-width:490px;padding:12px;gap:6px;font-size:13px;border-radius:24px}
+ :is(.arcadeCard,.robotCard) svg{width:24%}
+ :is(.arcadeCard,.robotCard) small{font-size:10px}
+ :is(.arcadeCard,.robotCard) b{font-size:23px}
+ :is(.arcadeCard,.robotCard) strong{font-size:15px;padding:11px 13px}
  .arcade{font-size:16px;padding:10px}
  .item{flex-wrap:wrap;padding:9px}
  .item div{width:100%}
  .item button{flex:1}
  .arcade p{margin:8px 0}
+}
+.robotCard{background:linear-gradient(115deg,#124261,#127f96);box-shadow:0 6px #113753}
+.robotCard strong{background:#ffdb65}
+.robotCard small{color:#a1f6fc}
+body:has(.lab) main{margin:0 auto 30px;width:96%}
+body:has(.lab) header{padding-block:6px}
+.lab{max-width:980px;padding:18px;--bg:#e1f4ff;--c:#96cce2}
+.lab .row{margin-bottom:10px}
+.lab select{max-width:66%;margin:0;font-size:16px}
+.lab button{padding:7px 12px;border-radius:14px;font-size:16px;min-height:44px;background:#e6f4ff;box-shadow:0 3px #bcdaec}
+.robotLayout{display:grid;grid-template-columns:1fr 1.16fr;align-items:center;gap:24px}
+.lab h1{font-size:30px}
+.maze{display:grid;grid-template-rows:repeat(5,1fr);grid-template-columns:repeat(5,1fr);aspect-ratio:1;position:relative;background:#67b899;border-radius:18px;overflow:hidden;isolation:isolate;margin:6px auto}
+.maze>div{display:grid;place-items:center;font-size:clamp(23px,5vw,39px)}
+.grass{background:radial-gradient(ellipse at 22% 30%,#7ed6aa 6%,transparent 7%),radial-gradient(ellipse at 66% 64%,#6ac797 9%,transparent 10%),#86deb1;box-shadow:inset 0 -4px #5abb91;border-radius:9px}
+.path{background:#fff1cf;border-radius:7px;box-shadow:inset 0 -4px #ebcc94}
+.path i{font-style:normal;color:#ffb716;text-shadow:0 3px #d77610;-webkit-text-stroke:1px #e58b1c}
+.standing{background:#ffda5c}
+.standing i{transform:translate(65%,45%) scale(.65);z-index:3}
+.bit{position:absolute;width:20%;height:20%;transition:top .32s,left .32s}
+.bit svg{width:72%}
+.bit span{position:absolute;width:130%;text-align:right;color:#1146a3;line-height:1;font-size:clamp(20px,4vw,32px);text-shadow:0 1px white}
+.desk{min-width:0}
+.report{min-height:55px;display:grid;place-items:center;font-size:16px}
+.palette,.controls,.programTitle,.code{display:flex;align-items:center;justify-content:center;gap:7px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr)}
+.palette button{flex-direction:column;gap:1px;font-size:14px;padding:5px}
+.palette b{font: bold 24px/1.1 sans-serif}
+.lab button[data-key=F]{background:#b4edec}
+.lab button[data-key=P]{background:#ffdf82}
+.lab button:is([data-key=B],[data-key=E]){background:#e8d8ff}
+.programTitle{justify-content:space-between;margin:9px 0 4px}
+.lab .help{background:none;box-shadow:none;color:#405781}
+.code{position:relative;justify-content:flex-start;flex-wrap:wrap;background:#f1f5fb;border-radius:14px;padding:6px;max-height:111px;overflow:auto;min-height:57px}
+.lab .code button{font-size:23px;width:44px;padding:1px}
+.lab .currentCode{outline:3px solid #1669da}
+.lab .wrongCode{outline:3px solid #e4554d}
+.controls{margin:14px 0 6px}
+.controls button{flex:auto;padding:6px}
+.lab .go{background:#137b65;color:white;box-shadow:0 3px #0e584e}
+.lab button:disabled{opacity:.52;transform:none;cursor:default}
+.lab .code button:disabled{opacity:1}
+@media(max-width:740px){
+ .lab{padding:10px;max-width:480px}
+ .robotLayout{display:block}
+ .lab h1{font-size:23px}
+ .maze{width:min(100%,36dvh);min-width:202px}
+ .report{font-size:14px;min-height:42px}
+ .controls button,.programTitle{font-size:14px}
+ .palette button{min-height:46px;padding:3px}
+ .programTitle{margin:3px 0}
+ .lab .row{margin-bottom:6px}
+ .palette,.controls{gap:5px}
 }
 </style>
 <body>
@@ -319,7 +372,7 @@ function home(){
  stopFlight()
  clearTimeout(timer)
  main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
- if(school){showDaily();arcadeCard()}
+ if(school){showDaily();robotCard();arcadeCard()}
  main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
  main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
  window.scrollTo(0,0)
@@ -1061,6 +1114,170 @@ function battle(){
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)main.querySelector('.arenaHead button[aria-label="Pauza"]')?.click()
 })
+
+// Robot Bít – each dot is a walkable tile, * is a crystal.
+const missions=[
+ ['První krůčky','#####/#####/#>.G#/#####/#####','Přidej dvakrát Krok a stiskni Start.'],
+ ['Za roh','#####/#>..#/###.#/###G#/#####','Po dvou krocích otoč Bíta doprava.'],
+ ['Na vyhlídku','#####/#G###/#.###/#..<#/#####','Bít míří doleva. Po dvou krocích ho otoč vpravo.'],
+ ['Schody','####G/####./##.../##.##/>..##','Střídej otočení vlevo a vpravo.'],
+ ['První krystal','#####/#####/>.*.G/#####/#####','Na žlutém krystalu použij Seber. Pak dojdi k vlajce.'],
+ ['Dvojí poklad','####G/####./#*..*/#.###/#^###','Seber oba krystaly. Otočení neznamená krok.'],
+ ['Dlouhý most','#####/#####/>...G/#####/#####','Zkus 2×, Krok, Konec. Kolik kroků ještě chybí?',5],
+ ['Dvě zatáčky','#####/#####/>.*##/##.##/G.*##','Do 2× vlož dva kroky, Seber a Vpravo. Pak zavři smyčku.',8],
+ ['Cik cak','####G/####./##..*/##.##/>.*##','Najdi dvě stejné části cesty. Na každém rohu s krystalem ho seber.',10],
+ ['Okruh','G...*/####./####./####./>...*','Dvakrát zopakuj cestu ke krystalu, sběr a otočení vlevo. Pak dojdi do cíle.',12]
+]
+const botArt=`<svg viewBox="-50 -50 100 100" aria-hidden="true">
+ <path d="M0 -20V-37" stroke="#26436a" stroke-width="6"/><circle cy="-38" r="8" fill="#ffb331"/>
+ <rect x="-26" y="12" width="52" height="30" rx="10" fill="#176c9c"/>
+ <rect x="-45" y="-10" width="90" height="24" rx="9" fill="#ffad2e"/>
+ <rect x="-37" y="-26" width="74" height="55" rx="17" fill="#43cae5" stroke="#19597d" stroke-width="4"/>
+ <rect x="-30" y="-18" width="60" height="38" rx="13" fill="#1e345c"/>
+ <path d="M-15 -6v8M15 -6v8M-5 8Q0 13 5 8" stroke="#a2fff1" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`
+const commands={F:['↑','Krok'],L:['↶','Vlevo'],R:['↷','Vpravo'],P:['◆','Seber'],B:['2×','Opakuj'],E:[']','Konec']}
+let solved=[]
+try{solved=JSON.parse(localStorage.getItem('hravik.robot'))||[]}catch{}
+function robotCard(){
+ main.insertAdjacentHTML('beforeend',`<button class="robotCard">${botArt}
+ <span><small>PROGRAMOVÁNÍ · 6–8 LET</small><b>Robot Bít</b>Hotovo ${solved.length} z ${missions.length}</span><strong>▶</strong></button>`)
+ main.querySelector('.robotCard').onclick=()=>robot(Math.max(0,missions.findIndex((_,i)=>!solved.includes(i))))
+}
+function robot(index){
+ clearTimeout(timer)
+ const [title,map,hint,limit=20]=missions[index]
+ const cells=map.replaceAll('/','')
+ const startCell=cells.search(/[>v<^]/)
+ const symbols='>v<^'
+ const keys=Object.keys(commands).filter(k=>!('BE'.includes(k)&&index<6)&&!(k==='P'&&!cells.includes('*')))
+ main.innerHTML=`<section class="panel lab">
+ <div class="row"><button class="leave">← Hry</button><select aria-label="Úroveň">${missions.map(([name],i)=>`<option value="${i}" ${index===i?'selected':''}>${i+1}. ${name} ${solved.includes(i)?'✓':''}</option>`).join('')}</select></div>
+ <div class="robotLayout"><div><h1>Robot Bít</h1>
+ <div class="maze">${[...cells].map(c=>`<div class="${c==='#'?'grass':'path'}">${c==='G'?'🏁':c==='*'?'<i>◆</i>':''}</div>`).join('')}
+ <div class="bit">${botArt}<span>➤</span></div></div></div>
+ <div class="desk"><div class="report" role="status"></div>
+ <div class="palette">${keys.map(k=>`<button data-key="${k}"><b>${commands[k][0]}</b>${commands[k][1]}</button>`).join('')}</div>
+ <div class="programTitle"><span>Program <output></output></span><button class="help">💡 Rada</button></div>
+ <div class="code"></div>
+ <div class="controls"><button class="undo" aria-label="Smazat poslední příkaz">⌫</button><button class="clear">Smazat</button><button class="step">Po kroku</button><button class="go">▶ Start</button></div>
+ </div></div></section>`
+ window.scrollTo(0,0)
+ const find=s=>main.querySelector(s)
+ find('.leave').onclick=home
+ find('select').onchange=e=>robot(Number(e.target.value))
+ const bot=find('.bit'),report=find('.report'),code=find('.code'),go=find('.go')
+ let program=[],plan=[],pc=0,pos,dir,stones,running=false,won=false
+ function draw(){
+  bot.style.left=(pos%5)*20+'%'
+  bot.style.top=Math.floor(pos/5)*20+'%'
+  bot.querySelector('span').style.transform='rotate('+dir*90+'deg)'
+  main.querySelectorAll('.maze>div:not(.bit)').forEach((tile,i)=>{
+   const crystal=tile.querySelector('i')
+   if(crystal)crystal.hidden=!stones.has(i)
+   tile.classList.toggle('standing',stones.has(i)&&pos===i)
+  })
+ }
+ function reset(){
+  clearTimeout(timer)
+  plan=[];pc=0;running=false
+  pos=startCell;dir=symbols.indexOf(cells[pos])
+  stones=new Set([...cells].flatMap((c,i)=>c==='*'?[i]:[]))
+  draw()
+  report.textContent=index===0?hint:(stones.size?'Seber všechny ◆ a dojdi k 🏁.':'Dojdi k 🏁. Krok vede ve směru šipky.')
+  render()
+ }
+ function openLoop(){return program.lastIndexOf('B')>program.lastIndexOf('E')}
+ function render(){
+  code.innerHTML=program.map((k,i)=>`<button data-key="${k}" aria-label="Odebrat ${commands[k][1]}" ${running||won?'disabled':''}>${commands[k][0]}</button>`).join('')||'<small>Ťukni na příkaz nahoře.</small>'
+  code.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   if('BE'.includes(program[i])){
+    const other=program[i]==='E'?program.lastIndexOf('B',i):program.indexOf('E',i)
+    if(other>=0)program.splice(other,1)
+    if(other>=0&&other<i)i--
+   }
+   program.splice(i,1)
+   if(program[i-1]==='B'&&program[i]==='E')program.splice(i-1,2)
+   reset()
+  })
+  find('output').textContent=program.length+' / '+limit
+  main.querySelectorAll('.palette button').forEach(b=>{
+   const k=b.dataset.key
+   b.disabled=running||won||program.length>=limit||(k==='B'&&(openLoop()||limit-program.length<3))||
+    (k==='E'&&(!openLoop()||program.at(-1)==='B'))||(openLoop()&&program.length===limit-1&&k!=='E')
+  })
+  find('.clear').disabled=find('.undo').disabled=running||won||!program.length
+  find('.step').disabled=running||won||!program.length
+  go.disabled=!won&&!program.length
+  go.textContent=won?(index===missions.length-1?'Hotovo':'Další →'):running?'■ Stop':pc?'▶ Dál':'▶ Start'
+ }
+ function compile(){
+  let begin=0
+  for(const [i,key] of program.entries()){
+   if(key==='B')begin=plan.length
+   else if(key==='E')plan.push(...plan.slice(begin))
+   else plan.push({key,i})
+  }
+ }
+ function stop(message){
+  running=false;plan=[];pc=0;render()
+  report.textContent=message
+ }
+ function finish(){
+  if(cells[pos]!=='G')return stop('Ještě nejsi u vlajky. Uprav program.')
+  if(stones.size)return stop('Ještě zbývá krystal. Použij Seber přímo na něm.')
+  won=true;tone(920)
+  if(!solved.includes(index)){
+   solved.push(index);score++;update()
+   try{localStorage.setItem('hravik.robot',JSON.stringify(solved))}catch{}
+  }
+  stop(solved.length===missions.length?'Výborně! Všech 10 úkolů je hotových.':'Výborně! Bít je v cíli. ⭐')
+ }
+ function execute(auto){
+  if(openLoop()){report.textContent='Uzavři opakování příkazem Konec.';return}
+  if(!plan.length){reset();compile()}
+  running=auto
+  render()
+  const {key,i}=plan[pc++]
+  const active=code.children[i]
+  active.classList.add('currentCode')
+  code.scrollTop=active.offsetTop-code.offsetTop
+  report.textContent=pc+'. '+commands[key][1]
+  if(key==='F'){
+   const next=pos+[1,5,-1,-5][dir]
+   if(!cells[next]||cells[next]==='#'||Math.abs(next%5-pos%5)>1){
+    stop('Tady cesta nevede. Oprav zvýrazněný krok.')
+    code.children[i].classList.add('wrongCode');tone(230);return
+   }
+   pos=next
+  }else if(key==='P'){
+   if(!stones.delete(pos)){
+    stop('Tady krystal není. Seber ho na žlutém políčku.')
+    code.children[i].classList.add('wrongCode');return
+   }
+   tone(740)
+  }else dir=(dir+(key==='R'?1:3))%4
+  draw()
+  if(pc===plan.length){
+   if(auto)timer=setTimeout(finish,420)
+   else finish()
+  }else if(auto)timer=setTimeout(()=>execute(true),540)
+  else go.textContent='▶ Dál'
+ }
+ main.querySelectorAll('.palette button').forEach(b=>b.onclick=()=>{
+  program.push(b.dataset.key);reset();code.scrollTop=code.scrollHeight
+  if(program.length===limit)report.textContent='Program je plný. Spusť ho nebo odeber příkaz.'
+ })
+ find('.help').onclick=()=>{report.textContent=hint}
+ find('.undo').onclick=()=>{program.pop();reset()}
+ find('.clear').onclick=()=>{program=[];reset()}
+ find('.step').onclick=()=>execute(false)
+ go.onclick=()=>{
+  if(won)return index===missions.length-1?home():robot(index+1)
+  if(running)return reset()
+  execute(true)
+ }
+ reset()
+}
 update()
 home()
 </script>
