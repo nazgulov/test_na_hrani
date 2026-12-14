@@ -1,5 +1,9 @@
 # Hravík
 
+[Stáhnout Hravíka pro hraní bez internetu](https://github.com/nazgulov/test_na_hrani/raw/refs/heads/main/Hravik.html)
+
+Stažený soubor otevřete v prohlížeči.
+
 České hry pro předškolní děti. Bublinky procvičují míření prstem, Pexeso zapamatování polohy obrázků a Co dál? rozpoznávání opakujících se řad.
 
 ## Spuštění
