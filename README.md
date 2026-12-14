@@ -40,3 +40,11 @@ Za běžného zombíka získá hráč 3 mince, za rychlíka 5 a za obra 20. Jisk
 Volná programovací hra pro děti od 6 do 8 let je v sekci Školáci 6+ pod denními hrami. Deset tras učí plánovat pořadí příkazů, otáčet se z pohledu robota a opakovat skupinu kroků. Robot postupuje ve směru modré šipky. Na políčku s krystalem použijte Seber. Příkazy mezi Opakuj a Konec se provedou dvakrát.
 
 Start spustí celý program. Po kroku provede jediný příkaz. Ťuknutím na příkaz v programu jej odeberete. Po úpravě robot začíná z výchozí pozice. Poprvé za každou dokončenou trasu získáte jednu hvězdu. Čísla splněných tras se ukládají do místního úložiště pod klíčem hravik.robot.
+
+## [Veselá váha](https://nazgulov.github.io/test_na_hrani/#vaha)
+
+Volná matematická hra pro děti od 6 do 8 let. Číslo na kostce určuje její hmotnost. Těžší miska klesá a na každé misce je vidět součet. Cílem je dostat obě misky do stejné výšky.
+
+V úlohách 1 až 6 ťukni na kostku nebo ji přetáhni na pravou misku. V úlohách 7 až 12 rozděl všechny kostky mezi obě misky. Můžeš také ťuknout na kostku a potom na misku. Na každou se vejdou nejvýše tři kostky. Kostky ze zadání zůstávají na místě. Přidanou kostku vrátíš ťuknutím nebo přetažením dolů.
+
+Tlačítko Rada navrhne jeden tah podle aktuálního rozložení. Za první vyřešení každé úlohy získáš hvězdu. Hra si ukládá splněné úkoly v prohlížeči pod klíčem `hravik.balance` a neovlivňuje denní výzvu.

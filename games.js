@@ -45,12 +45,15 @@ const rays='<svg viewBox="0 0 40 40"><path d="M32 11L26 1M23 23L6 15M21 34L10 36
 const play='<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 3Q1 0 4 1L16 8Q19 10 16 12L4 19Q1 20 1 17" fill="white"/></svg>Hrát'
 let school=true
 function home(){
+ if(location.hash==='#vaha' && location.protocol.startsWith('http')){
+  window.history.replaceState(null,'',location.pathname+location.search)
+ }
  closeArcade()
  pronunciation.pause()
  stopFlight()
  clearTimeout(timer)
  main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
- if(school){showDaily();robotCard();arcadeCard()}
+ if(school){showDaily();balanceCard();robotCard();arcadeCard()}
  main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
  main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
  window.scrollTo(0,0)
@@ -956,5 +959,314 @@ function robot(index){
  }
  reset()
 }
+// Veselá váha. Fixed cubes are part of the task. Movable cubes have
+// individual IDs so two cubes with the same value can be moved independently.
+const balanceLevels=[
+ {left:[3],right:[],pool:[1,3,5],both:false},
+ {left:[4],right:[],pool:[3,1,2],both:false},
+ {left:[6],right:[2],pool:[4,5,3],both:false},
+ {left:[3,4],right:[],pool:[2,3,5,6],both:false},
+ {left:[10],right:[1],pool:[6,4,3,2,7],both:false},
+ {left:[9,6],right:[],pool:[2,7,5,4,6],both:false},
+ {left:[2],right:[1],pool:[2,3],both:true},
+ {left:[],right:[],pool:[4,2,1,3],both:true},
+ {left:[1],right:[3],pool:[5,2,4,1],both:true},
+ {left:[],right:[],pool:[7,4,3,2,6,2],both:true},
+ {left:[],right:[],pool:[8,3,9,6,2],both:true},
+ {left:[],right:[],pool:[10,4,5,9,8,2],both:true}
+]
+const balanceDone=new Set()
+try{
+ const saved=JSON.parse(localStorage.getItem('hravik.balance'))
+ if(Array.isArray(saved))for(const i of saved)if(Number.isInteger(i)&&balanceLevels[i])balanceDone.add(i)
+}catch{}
+const scaleSum=values=>values.reduce((sum,n)=>sum+n,0)
+const scaleColors=['','#e74e64','#1684d4','#8a55d5','#069474','#ec7e25','#c4428d','#5558ce','#067f97','#9c572d','#ab3c45']
+function balanceCard(){
+ main.insertAdjacentHTML('beforeend',`<button class="balanceCard">
+ <svg viewBox="0 0 120 100" aria-hidden="true">
+  <path d="M60 14V89M35 89H85" stroke="#fff1cd" stroke-width="11" stroke-linecap="round"/>
+  <path d="M4 62L25 20 46 62 M74 62L95 20 116 62" fill="none" stroke="#fdd57b" stroke-width="3"/>
+  <path d="M3 62H47Q45 80 25 80T3 62M73 62H117Q115 80 95 80T73 62" fill="#ffbd39"/>
+  <path d="M23 20H97" stroke="#ffda74" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="60" cy="20" r="13" fill="#fff1cd"/>${use('face',60,19,.32)}
+  <rect x="11" y="34" width="28" height="28" rx="6" fill="#ff6979"/>
+  <rect x="81" y="34" width="28" height="28" rx="6" fill="#437ee8"/>
+  <text x="25" y="56" text-anchor="middle" fill="white" style="font:23px baloo-2">3</text>
+  <text x="95" y="56" text-anchor="middle" fill="white" style="font:23px baloo-2">3</text>
+ </svg>
+ <span><small>MATEMATIKA · 6–8 LET</small><b>Veselá váha</b>Hotovo ${balanceDone.size} z ${balanceLevels.length}</span><strong>▶</strong></button>`)
+ main.querySelector('.balanceCard').onclick=()=>balance()
+}
+
+function scalePan(side){
+ return `<div class="hanger ${side}">
+  <svg aria-hidden="true" viewBox="0 0 240 310">
+   <path d="M15 197L120 68 225 197" fill="none" stroke="#6871b3" stroke-width="5" stroke-linejoin="round"/>
+   <circle cx="120" cy="68" r="11" fill="#403b80"/><circle cx="120" cy="68" r="6" fill="#ffce55"/>
+   <path d="M5 198H235Q228 243 181 243H59Q12 243 5 198" fill="#db7532"/>
+   <path d="M5 198H235Q225 235 181 235H59Q15 235 5 198" fill="#ffb237"/>
+   <rect y="192" width="240" height="14" rx="7" fill="#ffce56"/>
+   <path d="M10 196H230" stroke="#ffe59a" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="load"></div>
+  <output class="weight"></output>
+ </div>
+ <button class="pan" data-side="${side}"></button>`
+}
+function scaleScene(){
+ return `<div class="scaleScene">
+ <svg class="scaleStand" viewBox="0 0 600 310" aria-hidden="true">
+  <ellipse cx="46" cy="344" rx="398" ry="94" fill="#c6efc8"/>
+  <ellipse cx="566" cy="365" rx="380" ry="128" fill="#9adbb9"/>
+  <ellipse cx="300" cy="352" rx="251" ry="84" fill="#76caa7"/>
+  ${use('cloud',20,74,.68)+use('cloud',521,62,.63)+use('flower',39,280,.6)+use('flower',559,277,.74)+use('flower',533,294,.4)}
+  <ellipse cx="300" cy="288" rx="105" ry="10" fill="#238b823d"/>
+  <path d="M284 64H316L336 275H264Z" fill="#524795"/>
+  <path d="M288 65H309L319 266H271Z" fill="#8371d1"/>
+  <rect x="223" y="263" width="154" height="25" rx="12" fill="#514794"/>
+  <rect x="229" y="258" width="142" height="18" rx="9" fill="#9b87ed"/>
+  <g class="beam">
+   <rect x="120" y="55" width="360" height="26" rx="13" fill="#514794"/>
+   <rect x="120" y="55" width="360" height="18" rx="9" fill="#9985ed"/>
+   <path d="M135 59H465" stroke="#bfaeff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="300" cy="68" r="46" fill="#50428c"/>
+  <circle cx="300" cy="65" r="40" fill="#ffba38"/>
+  <circle cx="300" cy="61" r="36" fill="#ffdf72"/>
+  ${use('face',300,62,.93)}
+  <g class="celebrate">${use('star',223,35,.6,-15)+use('star',377,35,.6,15)+use('shine',198,96)+use('shine',402,96)}</g>
+ </svg>
+ ${scalePan('left')}${scalePan('right')}
+ <div class="comparison" aria-hidden="true"></div>
+ </div>`
+}
+function balance(index=Math.max(0,balanceLevels.findIndex((_,i)=>!balanceDone.has(i)))){
+ const level=balanceLevels[index]
+ const {pool,both}=level
+ const sides=['left','right']
+ const sideNames={left:'Levá',right:'Pravá'}
+ const goal=both?'Rozděl všechny kostky na obě misky.':'Doplň pravou misku, ať jsou obě stejně těžké.'
+ const options=balanceLevels.map((_,i)=>`<option value="${i}" ${index===i?'selected':''}>Úkol ${i+1} z ${balanceLevels.length}${balanceDone.has(i)?' ✓':''}</option>`).join('')
+ main.innerHTML=`<section class="panel balance">
+  <div class="row"><button class="back">← Hry</button><select aria-label="Vyber úkol">${options}</select></div>
+  <h1>Veselá váha</h1>
+  <p class="scaleGoal">${goal}</p>
+  ${scaleScene()}
+  <div class="scaleFeedback" role="status"></div>
+  <div class="reserve" role="group" aria-label="Volné kostky">${pool.map(()=>'<div class="socket"></div>').join('')}</div>
+  <div class="scaleTools">
+   <button class="balanceUndo">↶ Zpět</button>
+   <button class="balanceReset">Znovu</button>
+   <button class="balanceHint">💡 Rada</button>
+   <button class="balanceNext" hidden>${index===balanceLevels.length-1?'Hotovo ✓':'Další úkol →'}</button>
+  </div>
+ </section>`
+ window.scrollTo(0,0)
+ const root=main.querySelector('.balance')
+ const el=s=>root.querySelector(s)
+ const pans=[...root.querySelectorAll('.pan')]
+ const feedback=el('.scaleFeedback')
+ const undo=el('.balanceUndo'),reset=el('.balanceReset'),hint=el('.balanceHint'),next=el('.balanceNext')
+ const empty=pool.map(()=>null)
+ const moves=[empty]
+ let positions=empty,selected=null,won=false
+ const values=side=>level[side].concat(pool.filter((_,i)=>positions[i]===side))
+ function cube(value,id){
+  const block=document.createElement(id===undefined?'span':'button')
+  block.className='numberCube'
+  block.style.setProperty('--cube',scaleColors[value])
+  block.textContent=value
+  if(id===undefined){
+   block.classList.add('fixed')
+   block.ariaLabel='Pevná kostka '+value
+  }else{
+   block.dataset.id=id
+   block.onclick=()=>choose(id)
+  }
+  return block
+ }
+ for(const side of sides){
+  const load=el('.'+side+' .load')
+  for(const n of level[side])load.append(cube(n))
+ }
+ const blocks=pool.map(cube)
+ const sockets=[...root.querySelectorAll('.socket')]
+ function render(){
+  const left=scaleSum(values('left')),right=scaleSum(values('right'))
+  const difference=right-left
+  const allPlaced=!positions.includes(null)
+  won=difference===0&&left>0&&(!both||allPlaced)
+  const lift=Math.sign(difference)*Math.min(34,Math.abs(difference)*4+11)
+  const scene=el('.scaleScene')
+  scene.style.setProperty('--slope',Math.atan(lift/168)+'rad')
+  scene.classList.toggle('balanced',won)
+  for(const [i,side] of sides.entries()){
+   const hanger=el('.'+side)
+   hanger.style.transform='translateY('+((i?lift:-lift)*100/310)+'%)'
+   const sum=i?right:left
+   hanger.querySelector('.weight').textContent=sum
+   pans[i].disabled=won||(!both&&!i)
+   pans[i].ariaLabel=sideNames[side]+' miska, součet '+sum
+   pans[i].classList.toggle('awaiting',selected!==null&&values(side).length<3)
+  }
+  el('.comparison').textContent=left===right?'=':left>right?'>':'<'
+  blocks.forEach((b,id)=>{
+   const side=positions[id]
+   const dest=side?el('.'+side+' .load'):sockets[id]
+   if(b.parentNode!==dest)dest.append(b)
+   b.disabled=won
+   b.ariaLabel=side?sideNames[side]+' miska, vrátit kostku '+pool[id]:'Přidat kostku '+pool[id]
+   b.setAttribute('aria-pressed',selected===id)
+  })
+  undo.disabled=reset.disabled=moves.length===1
+  undo.hidden=hint.hidden=won
+  next.hidden=!won
+  if(won){
+   const expr=side=>Array.from(el('.'+side+' .load').children,b=>b.textContent).join(' + ')
+   feedback.textContent='Výborně! '+expr('left')+' = '+expr('right')
+   if(!balanceDone.has(index)){
+    balanceDone.add(index)
+    score++;update()
+    el('select').selectedOptions[0].textContent+=' ✓'
+    try{localStorage.setItem('hravik.balance',JSON.stringify([...balanceDone]))}catch{}
+   }
+   tone(880)
+  }else if(selected!==null){
+   feedback.textContent='Kam dáš '+pool[selected]+'? Ťukni na misku.'
+  }else if(moves.length===1){
+   feedback.textContent=both?'Vyber kostku a pak misku.':'Ťukni na kostku nebo ji přetáhni doprava.'
+  }else if(difference===0){
+   feedback.textContent='Zatím je to stejně. Použij i zbývající kostky.'
+  }else{
+   feedback.textContent=(difference>0?'Vpravo':'Vlevo')+' je o '+Math.abs(difference)+' víc.'
+  }
+ }
+ function place(id,side){
+  if(won)return
+  selected=null
+  if(side==='left'&&!both){
+   render()
+   feedback.textContent='V tomto úkolu doplňuj jen pravou misku.'
+   return
+  }
+  if(positions[id]===side){render();return}
+  if(side&&values(side).length>=3){
+   render()
+   feedback.textContent='Miska je plná. Ťuknutím vrať kostku dolů.'
+   return
+  }
+  positions=positions.slice()
+  positions[id]=side
+  moves.push(positions)
+  render()
+  if(!won)tone(side?390+pool[id]*32:330)
+ }
+ function choose(id){
+  if(positions[id]){
+   if(selected!==null)place(selected,positions[id])
+   else place(id,null)
+  }else if(!both)place(id,'right')
+  else{
+   selected=selected===id?null:id
+   render()
+  }
+ }
+ for(const pan of pans)pan.onclick=()=>{
+  if(selected!==null)place(selected,pan.dataset.side)
+  else feedback.textContent=both?'Nejdřív vyber barevnou kostku dole.':'Ťukni na kostku dole. Dalším ťuknutím ji vrátíš.'
+ }
+ // At most six cubes. Look for a solution that keeps as many of the child's moves as possible.
+ function suggest(){
+  let best=null,changes=Infinity
+  for(let mask=0;mask<2**pool.length;mask++){
+   const attempt=pool.map((_,i)=>mask&(1<<i)?'right':both?'left':null)
+   const [a,b]=sides.map(side=>level[side].concat(pool.filter((_,i)=>attempt[i]===side)))
+   if(a.length>3||b.length>3||scaleSum(a)!==scaleSum(b))continue
+   const cost=attempt.filter((side,i)=>positions[i]!==side).length
+   if(cost<changes){best=attempt;changes=cost}
+  }
+  if(!best)return
+  const remove=positions.findIndex((side,i)=>side&&best[i]!==side)
+  if(remove>=0){
+   const from=positions[remove]==='left'?'levé':'pravé'
+   feedback.textContent='Zkus vrátit kostku '+pool[remove]+' z '+from+' misky.'
+  }else{
+   const add=best.findIndex((side,i)=>side&&!positions[i])
+   feedback.textContent='Zkus dát kostku '+pool[add]+(best[add]==='left'?' vlevo.':' vpravo.')
+  }
+ }
+ hint.onclick=()=>{selected=null;render();suggest()}
+ undo.onclick=()=>{
+  selected=null
+  if(moves.length>1)moves.pop()
+  positions=moves.at(-1)
+  render()
+ }
+ reset.onclick=()=>{moves.length=1;positions=empty;selected=null;render()}
+ next.onclick=()=>index===balanceLevels.length-1?home():balance(index+1)
+ el('select').onchange=e=>balance(Number(e.target.value))
+ el('.back').onclick=home
+ // Keep the original in its slot until release so pointer capture stays intact.
+ let drag=null
+ function dropZone(e){
+  const box=el('.scaleScene').getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return null
+  return e.clientX<box.left+box.width/2?'left':'right'
+ }
+ for(const b of blocks){
+  // Stop a quick drag turning into a fling that swallows the next tap.
+  b.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+  b.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||won)return
+   b.setPointerCapture(e.pointerId)
+   drag={pointer:e.pointerId,x:e.clientX,y:e.clientY}
+  }
+  b.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.pointer)return
+   if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return
+    drag.ghost=b.cloneNode(true)
+    drag.ghost.removeAttribute('data-id')
+    drag.ghost.classList.add('carried')
+    drag.ghost.setAttribute('aria-hidden','true')
+    drag.ghost.tabIndex=-1
+    root.append(drag.ghost)
+    b.classList.add('lifting')
+   }
+   drag.ghost.style.left=e.clientX+'px'
+   drag.ghost.style.top=e.clientY+'px'
+   for(const pan of pans)pan.classList.toggle('over',dropZone(e)===pan.dataset.side&&!pan.disabled)
+  }
+  function release(e){
+   if(!drag||e.pointerId!==drag.pointer)return
+   const moved=!!drag.ghost
+   drag.ghost?.remove()
+   b.classList.remove('lifting')
+   for(const pan of pans)pan.classList.remove('over')
+   drag=null
+   if(!moved||e.type!=='pointerup')return
+   // Some browsers send a click after pointerup, even when the cube changed parents.
+   b.addEventListener('click',ignoreDragClick,true)
+   const side=dropZone(e)
+   if(side||e.clientY>el('.scaleScene').getBoundingClientRect().bottom)place(Number(b.dataset.id),side)
+  }
+  function ignoreDragClick(e){
+   if(e.detail>0)e.stopImmediatePropagation()
+   b.removeEventListener('click',ignoreDragClick,true)
+  }
+  b.addEventListener('pointerdown',()=>b.removeEventListener('click',ignoreDragClick,true))
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
+ }
+ render()
+}
+
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#vaha'){
+  closeArcade();stopFlight();pronunciation.pause();clearTimeout(timer)
+  balance()
+ }else if(main.querySelector('.balance'))home()
+})
 update()
-home()
+if(location.hash==='#vaha')balance()
+else home()
