@@ -8,7 +8,7 @@ Stažený soubor otevřete v prohlížeči.
 
 ## Spuštění
 
-V adresáři projektu spusťte `python3 -m http.server 8000`. Na mobilu nebo tabletu ve stejné důvěryhodné Wi-Fi síti otevřete v prohlížeči `http://IP-ADRESA-POČÍTAČE:8000/`. Pro vzdálený přístup nahrajte index.html, style.css, games.js a adresáře fonts a speech na statický HTTPS hosting.
+V adresáři projektu spusťte `python3 -m http.server 8000`. Na mobilu nebo tabletu ve stejné důvěryhodné Wi-Fi síti otevřete v prohlížeči `http://IP-ADRESA-POČÍTAČE:8000/`. Pro vzdálený přístup nahrajte index.html, style.css, games.js, strazci.html a adresáře fonts a speech na statický HTTPS hosting.
 
 Aplikace nepotřebuje sestavení, účet ani databázi. Počet hvězdiček a volbu zvuku ukládá do localStorage daného prohlížeče, pokud je dostupné. Licence písem jsou v adresáři fonts.
 
@@ -48,3 +48,7 @@ Volná matematická hra pro děti od 6 do 8 let. Číslo na kostce určuje její
 V úlohách 1 až 6 ťukni na kostku nebo ji přetáhni na pravou misku. V úlohách 7 až 12 rozděl všechny kostky mezi obě misky. Můžeš také ťuknout na kostku a potom na misku. Na každou se vejdou nejvýše tři kostky. Kostky ze zadání zůstávají na místě. Přidanou kostku vrátíš ťuknutím nebo přetažením dolů.
 
 Tlačítko Rada navrhne jeden tah podle aktuálního rozložení. Za první vyřešení každé úlohy získáš hvězdu. Hra si ukládá splněné úkoly v prohlížeči pod klíčem `hravik.balance` a neovlivňuje denní výzvu.
+
+## [Strážci města](https://nazgulov.github.io/test_na_hrani/strazci.html)
+
+V nabídce Školáci 6+ vyberte pod kartou Noc zombíků hru Strážci města. Hra je pro děti od 7 let a je dostupná bez denního cvičení. Z úvodu hry nebo z pauzy se tlačítkem Hravík vrátíte do výběru her. Oba směry fungují i v souboru `Hravik.html` bez připojení k internetu.

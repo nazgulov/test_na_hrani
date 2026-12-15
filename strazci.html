@@ -21,6 +21,12 @@ button svg{width:24px;height:24px}
 [hidden]{display:none!important}
 :root{--ink:#17263f;--sun:#ffda4e;--glass:#162944ed;--edge:#375379;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--top:max(12px,env(safe-area-inset-top));--bottom:max(15px,env(safe-area-inset-bottom))}
 #top{position:absolute;right:var(--pad);top:var(--top);display:flex;gap:7px}
+.toHravik{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:5px 13px;border-radius:16px;text-decoration:none;pointer-events:auto}
+.toHravik svg{width:20px;height:20px}
+#ui>.toHravik{position:absolute;left:var(--pad);top:var(--top);background:var(--glass);color:white;box-shadow:0 3px #101f36a1;border:2px solid var(--ink)}
+#opening[hidden]~.toHravik{display:none}
+#dialog .toHravik{color:#1b3050;text-decoration:underline}
+.toHravik:hover{filter:brightness(1.2)}
 .round,.slot,.panel{background:var(--glass);border:3px solid var(--ink);box-shadow:inset 0 2px #ffffff38,0 3px #101f36a1;border-radius:17px}
 .round{width:47px;height:47px;padding:0}
 .btn{padding:10px 19px 13px;border:3px solid var(--ink);background:#39ce88;color:#10273c;border-radius:16px;box-shadow:inset 0 3px #ffffff80,inset 0 -5px #14334b36,0 4px var(--ink);font-size:21px;min-height:50px}
@@ -1127,6 +1133,18 @@ function help(){
   [playing?'Pokračovat':'Rozumím',closeDialog]
  ],null)
 }
+function hravikLink(){
+ const link=document.createElement('a')
+ link.className='toHravik'
+ link.innerHTML=svg('<path d="M20 12H4M11 5L4 12L11 19"/>')+'Hravík'
+ link.href=location.protocol==='file:'?'https://nazgulov.github.io/test_na_hrani/':'./'
+ if(window.frameElement?.id==='cityFrame'){
+  link.href='#'
+  link.onclick=e=>{e.preventDefault();parent.location.hash=''}
+ }
+ return link
+}
+id('ui').append(hravikLink())
 function pause(){
  dialog('pause','Pauza','Úroveň '+data.lv+' · '+data.xp+' / '+need()+' XP · Poražených zombíků '+data.kills+
   (persistent?'':'<br>Prohlížeč nepovolil ukládání. Postup zůstane jen do zavření hry.'),[
@@ -1137,6 +1155,7 @@ function pause(){
   ['Jak hrát',help,null,'sky'],
   ['Úvodní obrazovka',()=>{while(loot.length)collect(0);playing=false;saveGame();closeDialog();showTitle()},null,'sky']
  ],null)
+ id('dialog').append(hravikLink())
 }
 const abilities=[
  ['Hbitost','Útok je o 15 % rychlejší.','⚡'],

@@ -53,7 +53,7 @@ function home(){
  stopFlight()
  clearTimeout(timer)
  main.innerHTML=`<h1>${rays}Vyber si hru${rays.replace('<svg','<svg style="transform:scaleX(-1)"')}</h1><nav><button aria-pressed="${school}">Školáci 6+</button><button aria-pressed="${!school}">Pro menší</button></nav><div class="cards ${school?'school':''}">${games.map(([name,skill],i)=>(i>=3)!==school?"":`<button class="card" style="${theme(i)}"><svg class="art" viewBox="0 0 300 210" aria-hidden="true">${use('shine',34,81,.85)+use('shine',265,133)+use('shine',197,25,.6)+art[i]}</svg><h2>${name}</h2><small>${skill}</small><span class="play">${play}</span></button>`).join('')}</div>`
- if(school){showDaily();balanceCard();robotCard();arcadeCard()}
+ if(school){showDaily();balanceCard();robotCard();arcadeCard();cityCard()}
  main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{school=i===0;home()})
  main.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>start(i+(school?3:0)))
  window.scrollTo(0,0)
@@ -561,8 +561,26 @@ function closeArcade(){
  cancelAnimationFrame(arcadeFrame)
  document.body.classList.remove('arcading')
 }
+const cityPage=document.querySelector('#cityPage')
+function cityCard(){
+ main.insertAdjacentHTML('beforeend',`<a class="extraCard cityCard" href="${cityPage?'#strazci':'strazci.html'}">
+ <svg viewBox="0 0 120 98" aria-hidden="true">
+ <circle cx="59" cy="49" r="44" fill="#67e5fa"/>
+ ${use('shine',12,33,.6)+use('shine',110,69,.65)}
+ <g transform="rotate(-7 60 49)" stroke="#17253c" stroke-width="4" stroke-linejoin="round">
+ <path d="M37 68 7 63 17 75 6 84 44 82" fill="#fc4752"/>
+ <rect x="34" y="61" width="52" height="28" rx="12" fill="#fc4752"/>
+ <rect x="28" y="27" width="64" height="48" rx="18" fill="#ffca86"/>
+ <path d="M24 42V35Q24 9 59 9Q94 9 94 35V42Z" fill="#ffcc30"/>
+ <rect x="22" y="34" width="78" height="12" rx="6" fill="#ffa12b"/>
+ <circle cx="61" cy="34" r="15" fill="#294675"/>
+ ${use('star',61,34,.39)}
+ <path d="M45 51v5M77 51v5M56 63q6 5 12-1" fill="none" stroke-linecap="round"/>
+ </g></svg>
+ <span><small>AKČNÍ RPG · 7+</small><b>Strážci města</b>Volná hra bez cvičení</span><strong aria-hidden="true"></strong></a>`)
+}
 function arcadeCard(){
- main.insertAdjacentHTML('beforeend',`<button class="arcadeCard">
+ main.insertAdjacentHTML('beforeend',`<button class="extraCard arcadeCard">
  <svg viewBox="0 0 120 98" aria-hidden="true">
  <circle cx="78" cy="40" r="36" fill="#ffe49e"/>
  ${use('shine',15,30,.6)+use('shine',105,72,.5)}
@@ -820,7 +838,7 @@ const commands={F:['↑','Krok'],L:['↶','Vlevo'],R:['↷','Vpravo'],P:['◆','
 let solved=[]
 try{solved=JSON.parse(localStorage.getItem('hravik.robot'))||[]}catch{}
 function robotCard(){
- main.insertAdjacentHTML('beforeend',`<button class="robotCard">${botArt}
+ main.insertAdjacentHTML('beforeend',`<button class="extraCard robotCard">${botArt}
  <span><small>PROGRAMOVÁNÍ · 6–8 LET</small><b>Robot Bít</b>Hotovo ${solved.length} z ${missions.length}</span><strong>▶</strong></button>`)
  main.querySelector('.robotCard').onclick=()=>robot(Math.max(0,missions.findIndex((_,i)=>!solved.includes(i))))
 }
@@ -983,7 +1001,7 @@ try{
 const scaleSum=values=>values.reduce((sum,n)=>sum+n,0)
 const scaleColors=['','#e74e64','#1684d4','#8a55d5','#069474','#ec7e25','#c4428d','#5558ce','#067f97','#9c572d','#ab3c45']
 function balanceCard(){
- main.insertAdjacentHTML('beforeend',`<button class="balanceCard">
+ main.insertAdjacentHTML('beforeend',`<button class="extraCard balanceCard">
  <svg viewBox="0 0 120 100" aria-hidden="true">
   <path d="M60 14V89M35 89H85" stroke="#fff1cd" stroke-width="11" stroke-linecap="round"/>
   <path d="M4 62L25 20 46 62 M74 62L95 20 116 62" fill="none" stroke="#fdd57b" stroke-width="3"/>
@@ -1261,12 +1279,15 @@ function balance(index=Math.max(0,balanceLevels.findIndex((_,i)=>!balanceDone.ha
  render()
 }
 
-window.addEventListener('hashchange',()=>{
- if(location.hash==='#vaha'){
-  closeArcade();stopFlight();pronunciation.pause();clearTimeout(timer)
-  balance()
- }else if(main.querySelector('.balance'))home()
-})
+function openLinkedGame(){
+ const city=cityPage && location.hash==='#strazci'
+ if(!city && location.hash!=='#vaha')return home()
+ closeArcade();stopFlight();pronunciation.pause();clearTimeout(timer)
+ if(city){
+  main.replaceChildren(cityPage.content.cloneNode(true))
+  main.querySelector('iframe').focus()
+ }else balance()
+}
+window.addEventListener('hashchange',openLinkedGame)
 update()
-if(location.hash==='#vaha')balance()
-else home()
+openLinkedGame()

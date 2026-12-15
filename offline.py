@@ -1,5 +1,6 @@
 """Build the standalone game without external resources."""
 import base64
+from html import escape
 import re
 import json
 from pathlib import Path
@@ -20,11 +21,15 @@ script = (root / 'games.js').read_text().replace(
 )
 script = 'const pronunciationClips=' + json.dumps(clips) + ';\n' + script
 html = (root / 'index.html').read_text().replace(
-    '<link rel="stylesheet" href="style.css?v=4">', '<style>' + css + '</style>'
+    '<link rel="stylesheet" href="style.css?v=5">', '<style>' + css + '</style>'
 ).replace(
-    '<script src="games.js?v=4"></script>', '<script>' + script + '</script>'
+    '<script src="games.js?v=5"></script>', '<script>' + script + '</script>'
 )
 credits = (root / 'speech/credits.html').read_text().split('<body>')[1].split('</body>')[0]
+# Keep the two games' controls, styles and audio separate. Load the frame only on demand.
+city = escape((root / 'strazci.html').read_text())
+html = html.replace('<main></main>', '<main></main><template id="cityPage">'
+                    f'<iframe id="cityFrame" title="Strážci města" allowfullscreen srcdoc="{city}"></iframe></template>')
 def embed_source(match):
     path = root / 'speech' / match[1]
     encoded = base64.b64encode(path.read_bytes()).decode()
