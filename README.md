@@ -52,3 +52,9 @@ Tlačítko Rada navrhne jeden tah podle aktuálního rozložení. Za první vyř
 ## [Strážci města](https://nazgulov.github.io/test_na_hrani/strazci.html)
 
 V nabídce Školáci 6+ vyberte pod kartou Noc zombíků hru Strážci města. Hra je pro děti od 7 let a je dostupná bez denního cvičení. Z úvodu hry nebo z pauzy se tlačítkem Hravík vrátíte do výběru her. Oba směry fungují i v souboru `Hravik.html` bez připojení k internetu.
+
+### Autíčko
+
+Na úvodní obrazovce Strážců města vyber **Autíčko**. Rozjeď se a přejeď 21 zombíků ve třech vlnách. Řiď levým kroužkem, šipkami, klávesami WASD nebo podržením myši ve směru jízdy. Pravým kroužkem s bleskem nebo mezerníkem zapneš turbo.
+
+Když stojíš nebo jedeš příliš pomalu, zombíci ti mohou ubrat srdíčko. Na začátku další vlny se jedno doplní, nejvýš do pěti. Za rychlé zásahy v řadě dostaneš až pětinásobek bodů. Rekord se ukládá v prohlížeči a jízda neovlivní postup v hlavní hře.
