@@ -185,8 +185,8 @@ body:has(.panel) footer{display:none}
 .cityCard strong::after{content:"";border-block:.48em solid transparent;border-left:.78em solid;margin-left:.16em}
 @media(hover:hover){.cityCard:hover{transform:translateY(-4px)}}
 .cityCard:active{transform:translateY(3px)}
-body:has(#cityFrame){overflow:hidden}
-#cityFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5}
+body:has(#cityFrame){overflow:hidden;overscroll-behavior:none}
+#cityFrame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;touch-action:none;border:0;z-index:5}
 body:has(.lab) main{margin:0 auto 30px;width:96%}
 body:has(.lab) header{padding-block:6px}
 .lab{max-width:980px;padding:18px;--bg:#e1f4ff;--c:#96cce2}
