@@ -422,7 +422,9 @@ button svg{width:24px;height:24px}
 #fire svg{width:56%;height:56%}
 #rideScore,#turbo{position:absolute;text-align:center}
 #rideScore{left:var(--pad);top:var(--top);padding:6px 12px;font-size:clamp(16px,2.6vmin,23px);color:var(--sun)}
-#hearts{display:block;color:#ff607b;letter-spacing:2px;line-height:1.1}
+#hearts{display:block;color:#ff607b;letter-spacing:1px;line-height:1.1}
+#rideScore .coin{width:15px;height:15px;box-shadow:inset 0 0 0 2px #ffe75a,inset 0 0 0 4px #eb8c17,0 1px #a96319;margin:0 3px 3px 7px}
+#rideCoins{color:#fff}
 #turbo{left:50%;bottom:var(--bottom);transform:translateX(-50%);padding:5px 13px;font-size:16px;min-width:144px}
 #charge{height:9px;--fill:#5af7ff}
 #charge i{transition:none}
@@ -519,6 +521,86 @@ button svg{width:24px;height:24px}
  #help{margin-top:6px}
  #opening{top:63%}
 }
+/* Garáž */
+#dialog:has(#garage){width:min(740px,100%);padding:16px 20px}
+#dialog:has(#garage) .close{top:14px;right:14px}
+#dialog:has(#garage) h1{display:flex;align-items:center;text-align:left;gap:12px;padding:0 42px 0 0;margin:0 0 12px;font-size:32px}
+#heading canvas{width:72px;height:52px}
+#wallet{display:flex;align-items:center;gap:7px;margin-left:auto;padding:6px 12px;border-radius:20px;background:#ffe8a6;color:#814b12;font-size:21px;letter-spacing:0}
+#garage{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+#garage section{min-width:0}
+#garage h2{margin:0 0 6px;font-size:18px;text-align:left}
+#tracks,#difficulty{display:flex;gap:6px}
+#tracks{margin-bottom:13px}
+#garage button:not(.btn){border:2px solid #b6c8d7;box-shadow:0 2px #97acbf;background:white;border-radius:14px;min-width:0}
+#garage button:not(.btn):enabled:hover{border-color:#217897}
+#tracks button,#difficulty button{flex:1;padding:0;min-height:36px;font-size:16px}
+#garage button[aria-pressed=true]{border-color:#186942;box-shadow:0 2px #186942;background:#bdf790;color:#0c4e35}
+#tracks button{position:relative;display:block;overflow:hidden;padding-bottom:5px}
+#tracks canvas{width:100%;height:auto;margin-bottom:5px}
+#tracks [aria-pressed=true]::after{content:&#x27;✓&#x27;;position:absolute;right:4px;top:4px;border-radius:50%;background:#116844;color:white;width:22px;line-height:22px;font: bold 16px/22px system-ui}
+#garage #modeHint{font-size:15px;text-align:left;margin:8px 0 0;color:#415577}
+#garage .tune{width:100%;display:flex;align-items:center;text-align:left;padding:8px;gap:9px;margin:0 0 8px;font-size:17px}
+#garage .tune:disabled{opacity:1;filter:none;background:#eef0e9}
+.tune svg{width:38px;height:38px;padding:6px;border-radius:11px;background:#cbefff;color:#155a89}
+.tune[data-upgrade=armor] svg{background:#e2d9ff;color:#6b3db5}
+.tune[data-upgrade=weapon] svg{background:#ffe5bd;color:#ad4527}
+.tune span{flex:1}
+.tune small{display:block;font-size:14px;color:#425675;margin-top:3px}
+.tune i:not(.coin){display:inline-block;width:10px;height:7px;vertical-align:middle;border-radius:3px;background:#c4cedc;margin-left:3px}
+.tune i.on:not(.coin){background:#14b272}
+.tune strong{display:flex;align-items:center;gap:5px;background:#ffe691;color:#743a09;border-radius:10px;padding:7px 9px;font-size:16px}
+.tune:disabled strong{background:#dbe0e6;color:#425675}
+.tune strong.full{color:#146345;background:#c6efd6}
+#garage footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;justify-content:space-between}
+#garage footer span{color:#805009}
+#garage #startRide{width:49%;margin:0 0 5px}
+#garage .storage{grid-column:1/-1;font-size:14px;color:#953325;margin:0}
+@media(max-width:620px) and (orientation:portrait){
+ #garage{grid-template-columns:100%;gap:11px}
+ #garage #startRide{width:55%}
+ #tracks canvas{max-height:62px;object-fit:cover}
+}
+@media(max-width:740px),(max-height:510px){
+ #dialog:has(#garage){padding:9px 10px 11px;border-radius:22px}
+ #dialog:has(#garage) h1{font-size:24px;gap:6px;margin-bottom:6px}
+ #dialog:has(#garage) .close{top:10px;right:9px}
+ #heading canvas{width:52px;height:38px}
+ #wallet{padding:5px 8px;font-size:17px}
+ #garage h2{font-size:15px;margin-bottom:4px}
+ #garage .tune{gap:5px;padding:5px 6px;font-size:15px;margin-bottom:6px}
+ .tune small,#garage #modeHint{font-size:13px}
+ .tune strong{font-size:14px;padding:6px}
+ .tune svg{width:30px;height:30px;padding:4px}
+ #garage{gap:7px 10px}
+ #tracks{margin-bottom:9px}
+ #garage footer{font-size:15px;gap:6px}
+ #garage #startRide{padding:6px 3px 8px;font-size:17px;min-height:42px}
+}
+@media(max-height:410px) and (orientation:landscape){
+ #tracks canvas{max-height:40px;object-fit:cover}
+ #garage h2{display:none}
+ #garage #modeHint{margin-top:5px}
+ #garage .tune{margin-bottom:5px}
+ #garage{row-gap:2px}
+}
+@media(max-height:310px) and (orientation:landscape){
+ #dialog:has(#garage){padding-block:7px}
+ #dialog:has(#garage) h1{height:42px}
+ #heading canvas{display:none}
+ #garage footer{position:absolute;top:7px;left:20%;right:27%;font-size:14px}
+ #garage #startRide{min-width:139px;padding:4px 2px 6px;font-size:16px;min-height:37px}
+ #garage .tune{padding-block:4px}
+ #garage .tune:last-child{margin-bottom:0}
+ #tracks canvas{max-height:34px}
+ #garage #modeHint{margin-top:3px}
+}
+@media(max-height:550px) and (orientation:portrait){
+ #garage h2{display:none}
+ #tracks canvas{max-height:38px}
+ #garage{row-gap:4px}
+ #garage .tune{padding-block:4px}
+}
 &lt;/style&gt;
 &lt;body&gt;
 &lt;canvas id=&quot;scene&quot; aria-label=&quot;Strážci města&quot;&gt;&lt;/canvas&gt;
@@ -538,7 +620,7 @@ button svg{width:24px;height:24px}
   &lt;div id=&quot;boss&quot; class=&quot;meter&quot; hidden&gt;&lt;i&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/div&gt;
   &lt;button id=&quot;mapWrap&quot; class=&quot;panel&quot; style=&quot;padding:0&quot; aria-label=&quot;Mapa a cestování&quot;&gt;&lt;canvas id=&quot;map&quot; width=&quot;240&quot; height=&quot;240&quot;&gt;&lt;/canvas&gt;&lt;/button&gt;
   &lt;div id=&quot;dock&quot;&gt;&lt;/div&gt;&lt;div id=&quot;weaponName&quot;&gt;&lt;/div&gt;
-  &lt;div id=&quot;rideScore&quot; class=&quot;panel&quot; hidden&gt;&lt;span id=&quot;hearts&quot;&gt;&lt;/span&gt;★ &lt;span id=&quot;points&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div id=&quot;rideScore&quot; class=&quot;panel&quot; hidden&gt;&lt;span id=&quot;hearts&quot;&gt;&lt;/span&gt;★ &lt;span id=&quot;points&quot;&gt;&lt;/span&gt;&lt;i class=&quot;coin&quot;&gt;&lt;/i&gt;&lt;span id=&quot;rideCoins&quot;&gt;&lt;/span&gt;&lt;/div&gt;
   &lt;div id=&quot;turbo&quot; class=&quot;panel&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;&lt;div class=&quot;meter&quot; id=&quot;charge&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div id=&quot;touch&quot; hidden&gt;&lt;div id=&quot;joy&quot;&gt;&lt;div id=&quot;stick&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;fire&quot; aria-label=&quot;Útok&quot;&gt;&lt;/button&gt;&lt;/div&gt;
   &lt;button id=&quot;action&quot; class=&quot;btn&quot; hidden&gt;&lt;/button&gt;
@@ -775,7 +857,7 @@ function zombieBody(kind,t,dir,hit=0,wind=0){
 // Úvodní obrazovka
 // Karoserie v místních souřadnicích auta. Kola i okna se otáčejí ve stejné
 // izometrické projekci jako město, výška zůstává svislá.
-function rallyCar(angle,boost,roll){
+function rallyCar(angle,boost,roll,aim=angle){
  const u=cos(angle),v=sin(angle),side=u&gt;=0?1:-1,end=v&gt;=0?1:-1
  const pt=(x,y,z)=&gt;[x*u-y*v,(x*v+y*u)*ys-z]
  const face=(points,f,b=ink,w=3)=&gt;poly(points.flatMap(p=&gt;pt(...p)),f,b,w)
@@ -816,7 +898,11 @@ function rallyCar(angle,boost,roll){
   face([[x,t-7,16],[x,t+7,16],[x,t+7,25],[x,t-7,25]],end&gt;0?&#x27;#fffda4&#x27;:&#x27;#ff4057&#x27;,ink,2)
  }
  line([...pt(x,-25,9),...pt(x,25,9)],ink,7)
- line([...pt(x,-22,10),...pt(x,22,10)],&#x27;#b9dbec&#x27;,3)
+ line([...pt(x,-22,10),...pt(x,22,10)],car.armor?&#x27;#ffe075&#x27;:&#x27;#b9dbec&#x27;,3+car.armor)
+ for(let i=0;i&lt;car.armor;i++){
+  const a=-11+9*i
+  line([...pt(a,y,13),...pt(a+4,y,23)],gold,4)
+ }
  // Kabina, odlesk na předním skle a závodní křídlo.
  face([[-37,y,29],[28,y,29],[10,side*21,49],[-26,side*21,49]],&#x27;#235784&#x27;)
  line([...pt(-11,y,29),...pt(-11,side*21,49)],&#x27;#24cff4&#x27;,4)
@@ -826,6 +912,17 @@ function rallyCar(angle,boost,roll){
  lid(-26,-21,36,42,49,&#x27;#52e7ff&#x27;,ink)
  star(...pt(-8,0,50),13,gold,ink,2)
  lid(-54,-30,9,60,37,&#x27;#ffb528&#x27;,ink)
+ for(let i=0;i&lt;car.speed;i++)lid(-54,15-i*10,9,5,37,&#x27;#fffada&#x27;)
+ if(car.weapon){
+  const [x,y]=pt(-8,0,54)
+  save(x,y,1,Math.atan2(sin(aim)*ys,cos(aim)))
+  box(0,-6,32,12,4,&#x27;#afbfd9&#x27;,ink,3)
+  box(25,-9,10,18,3,&#x27;#ff922e&#x27;,ink,3)
+  dot(0,0,13,&#x27;#28579a&#x27;,ink,3)
+  star(0,0,9,gold,null)
+  if(ride&amp;&amp;hero.cd&gt;fireDelay[car.weapon]-.085)star(40,0,12,&#x27;#fff9ac&#x27;,null,0,4)
+  back()
+ }
 }
 function title(t){
  const scale=Math.min(W/1000,H/640),a=portrait?Math.min(W/500,H/860):scale
@@ -958,6 +1055,12 @@ function music(dt){
  note++
 }
 const storeKey=&#x27;strazci.mesta.1&#x27;
+const rideMaps={city:&#x27;Město&#x27;,forest:&#x27;Les&#x27;,desert:&#x27;Poušť&#x27;}
+const rideModes={
+ normal:{name:&#x27;Běžná&#x27;,waves:[5,7,9],reward:2},
+ hard:{name:&#x27;Těžká&#x27;,waves:[7,10,13,16],reward:3}
+}
+const upgradePrices=[15,35,60],fireDelay=[0,1.15,.78,.5]
 function fresh(){
  return {coins:25,med:2,stash:1,armor:0,levels:[1,1,1,1],equipped:1,lv:1,xp:0,
  perks:[0,0,0,0,0,0],kills:0,street:0,park:0,won:false,round:1,cache:false,rare:[false,false],
@@ -965,6 +1068,10 @@ function fresh(){
 }
 let data=fresh(),persistent=true
 try{Object.assign(data,JSON.parse(localStorage.getItem(storeKey))||{})}catch{persistent=false}
+// Starší uložené hry mají jen jediný rekord, ze základní městské trati.
+const car=data.car={map:&#x27;city&#x27;,difficulty:&#x27;normal&#x27;,coins:15,speed:0,weapon:0,armor:0,
+ records:{&#x27;city-normal&#x27;:data.rideBest},...data.car}
+const rideRecord=()=&gt;car.records[car.map+&#x27;-&#x27;+car.difficulty]||0
 function saveGame(){
  try{localStorage.setItem(storeKey,JSON.stringify(data))}catch{persistent=false}
 }
@@ -976,7 +1083,7 @@ let zone=0,limit=0,ground,props=[],walls=[],stations=[],enemies=[],shots=[],loot
 let boss=null,playing=false,modal=&#x27;&#x27;,targetStation=null,nearest=null,clock=0,notice=0,shake=0,wave=0,cooling=0,warning=null
 let hero={x:0,y:0,r:17,hp:100,shield:25,angle:0,hit:0,cd:0,step:0,vx:0,vy:0}
 let ride=null
-const rideWaves=[5,7,9],turboDelay=2.6
+const turboDelay=2.6
 const camera={x:0,y:0},ys=.675,K=83
 const iso=(u,v)=&gt;({x:(u-v)*K,y:(u+v)*K})
 const polyTile=(x,y,r,f,b)=&gt;poly([x-r,y,x,y-r*ys,x+r,y,x,y+r*ys],f,b,1)
@@ -989,11 +1096,81 @@ function station(type,name,x,y,hue){
  const o=prop(type,x,y,0,hue)
  o.name=name;stations.push(o);return o
 }
+// Stejná stopa určuje cestu v terénu, volný průjezd i kresbu na minimapě.
+function makeTrail(forest){
+ const trail=new Path2D()
+ const radius=a=&gt;744+62*sin(5*a)
+ for(let i=0;i&lt;160;i++){
+  const a=tau*i/160,r=radius(a)
+  if(forest)trail.lineTo(1020*sin(a),360*sin(2*a))
+  else trail.lineTo(r*cos(a),r*sin(a))
+ }
+ trail.closePath()
+ if(!forest){
+  for(let i=0;i&lt;3;i++){
+   const a=tau*i/3+.53,r=radius(a)
+   trail.moveTo(0,0)
+   trail.quadraticCurveTo(365*cos(a+.36),365*sin(a+.36),r*cos(a),r*sin(a))
+  }
+ }
+ return trail
+}
+function trailGround(forest){
+ const rnd=rng(forest?301:302)
+ c.scale(1,ys)
+ const edge=limit+K
+ poly([0,-edge,edge,0,0,edge,-edge,0],forest?&#x27;#74bf59&#x27;:&#x27;#ffce77&#x27;,null)
+ for(let i=0;i&lt;1300;i++){
+  const {x,y}=iso(rnd()*18-9,rnd()*18-9)
+  if(forest){
+   oval(x,y,18+rnd()*40,14+rnd()*24,&#x27;#39874922&#x27;)
+   line([x-6,y-9,x,y,x+7,y-7],&#x27;#42944b&#x27;,3)
+   if(i%5===0){dot(x-6,y-10,5,i%2?&#x27;#fff9c1&#x27;:&#x27;#ff9b88&#x27;);dot(x-6,y-10,2,gold)}
+  }else{
+   const w=10+rnd()*33
+   line([x-w,y,x,y-6,x+w,y-4],&#x27;#de804c47&#x27;,4)
+   line([x-w,y-5,x,y-11,x+w,y-9],&#x27;#fff4bf72&#x27;,3)
+  }
+ }
+ const colors=forest?[&#x27;#559447&#x27;,&#x27;#b47a4a&#x27;,&#x27;#eeb461&#x27;,&#x27;#ffcf7e&#x27;,&#x27;#eeb461&#x27;]:[&#x27;#efa255&#x27;,&#x27;#be6947&#x27;,&#x27;#e98b4d&#x27;,&#x27;#ffac62&#x27;,&#x27;#e98b4d&#x27;]
+ for(const [i,w] of [266,245,226,65,41].entries()){
+  c.strokeStyle=colors[i];c.lineWidth=w;c.stroke(ride.trail)
+ }
+ for(let i=0;i&lt;3500;i++){
+  const {x,y}=iso(rnd()*18-9,rnd()*18-9)
+  oval(x,y,2+rnd()*5,3,i%2?&#x27;#ffffff36&#x27;:&#x27;#71313c28&#x27;)
+ }
+}
+function populateTrail(n,forest){
+ const rnd=rng(forest?711:712)
+ ride.trail=makeTrail(forest)
+ for(let i=-n;i&lt;=n;i++)for(let j=-n;j&lt;=n;j++){
+  if(Math.abs(i)!==n&amp;&amp;Math.abs(j)!==n)continue
+  const {x,y}=iso(i,j)
+  prop(forest?&#x27;tree&#x27;:&#x27;mesa&#x27;,x,y,0,1.05+rnd()*.32)
+ }
+ // Testujeme v souřadnicích světa ještě před projekcí. Mezi překážkami
+ // necháváme mezeru i pro širší karoserii.
+ save();c.resetTransform();c.lineWidth=354
+ for(let i=0;i&lt;650;i++){
+  const {x,y}=iso(rnd()*14-7,rnd()*14-7)
+  if(c.isPointInStroke(ride.trail,x,y)||walls.some(p=&gt;hyp(x-p.x,y-p.y)&lt;206))continue
+  const kind=rnd(),size=.74+rnd()*.37
+  if(forest){
+   if(kind&lt;.53)prop(&#x27;tree&#x27;,x,y,35*size,size)
+   else if(kind&lt;.84)prop(&#x27;birch&#x27;,x,y,32*size,size)
+   else prop(&#x27;stump&#x27;,x,y,29)
+  }else if(kind&lt;.5)prop(&#x27;cactus&#x27;,x,y,26*size,size)
+  else prop(&#x27;mesa&#x27;,x,y,50*size,size)
+ }
+ back()
+}
 function makeGround(){
  const R=limit+180
  ground=document.createElement(&#x27;canvas&#x27;)
  ground.width=R*2;ground.height=Math.ceil(R*2*ys)
  let old=c;c=ground.getContext(&#x27;2d&#x27;);setup();c.translate(R,R*ys)
+ if(ride?.trail){trailGround(ride.map===&#x27;forest&#x27;);c=old;return}
  const random=rng(43+zone),n=limit/(2*K)
  for(let u=-n;u&lt;=n;u++)for(let v=-n;v&lt;=n;v++){
   const {x,y:wy}=iso(u,v),y=wy*ys
@@ -1026,6 +1203,10 @@ function populate(){
  props=[];walls=[];stations=[]
  const n=zone===0?4:9
  limit=n*K*2
+ if(ride?.map===&#x27;forest&#x27;||ride?.map===&#x27;desert&#x27;){
+  populateTrail(n,ride.map===&#x27;forest&#x27;)
+  makeGround();buildGrid();return
+ }
  const rnd=rng(638+zone)
  for(let i=-n;i&lt;=n;i++)for(let j=-n;j&lt;=n;j++){
   const {x,y}=iso(i,j)
@@ -1086,6 +1267,50 @@ function cube(x,y,w,h,top,left,right,stroke=ink){
 function decor(o){
  const v=o.hue,dark=zone===2
  switch(o.type){
+ case &#x27;birch&#x27;:{
+  c.scale(v,v)
+  poly([-13,1,-7,-75,8,-75,12,1],&#x27;#fff4d5&#x27;)
+  for(let i=0;i&lt;5;i++){
+   const s=i%2?1:-1
+   line([s*9,-9-i*11,s*2,-8-i*11],ink,4)
+  }
+  for(const [x,y,r] of [[-25,-71,31],[24,-79,33],[0,-108,34]]){
+   dot(x,y,r,&#x27;#409748&#x27;,ink,3)
+   dot(x-2,y-6,r-5,&#x27;#9ace38&#x27;)
+   oval(x-10,y-17,11,5,&#x27;#dbed65&#x27;,null,0,-.55)
+  }
+  break
+ }
+ case &#x27;stump&#x27;:
+  box(-28,-28,56,34,8,&#x27;#9e5334&#x27;,ink,3)
+  for(let i=-1;i&lt;=1;i++)line([i*15,-20,i*16,-3],&#x27;#dc8945&#x27;,5)
+  oval(0,-28,28,15,&#x27;#ffc980&#x27;,ink,3)
+  oval(0,-28,17,8,null,&#x27;#cf7d43&#x27;,3);dot(0,-28,4,&#x27;#cf7d43&#x27;)
+  for(const x of [20,36]){
+   box(x-4,-11,8,18,3,&#x27;#fffada&#x27;,ink,2)
+   oval(x,-12,11,8,&#x27;#ec4742&#x27;,ink,2);dot(x-3,-15,3,&#x27;white&#x27;)
+  }
+  break
+ case &#x27;cactus&#x27;:
+  c.scale(v,v)
+  for(const [stroke,w] of [[ink,21],[&#x27;#22956b&#x27;,15]]){
+   line([-29,-59,-29,-38,0,-38,0,-58,28,-58,28,-79],stroke,w)
+  }
+  box(-13,-100,26,104,12,&#x27;#4ab963&#x27;,ink,3)
+  line([-5,-84,-5,-9],&#x27;#a0e468&#x27;,5)
+  for(let i=0;i&lt;6;i++)dot(5,-16-i*13,1.9,&#x27;#27655b&#x27;)
+  for(let i=-1;i&lt;=1;i++)dot(i*8,-102+Math.abs(i)*5,6,&#x27;#ff577d&#x27;,ink,2)
+  dot(0,-96,5,gold)
+  break
+ case &#x27;mesa&#x27;:
+  c.scale(v,v)
+  for(let i=0;i&lt;3;i++){
+   const w=60-i*10,y=-i*28
+   cube(0,y,w,32,&#x27;#ffbf77&#x27;,&#x27;#df7040&#x27;,&#x27;#b44c3c&#x27;)
+   line([-w+7,y-14,0,y+w*.47-16,w-7,y-21],&#x27;#ff9b55&#x27;,5)
+  }
+  poly([-23,-88,0,-99,20,-90,-2,-83],&#x27;#ffde8a&#x27;,null)
+  break
  case &#x27;tree&#x27;:{
   c.scale(v,v)
   box(-10,-65,20,69,7,&#x27;#824b42&#x27;,ink,3)
@@ -1340,6 +1565,10 @@ function shootStep(dt){
  for(let i=shots.length-1;i&gt;=0;i--){
   const s=shots[i],k=s.k
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt
+  if(ride&amp;&amp;!free(s.x,s.y,6)){
+   shots.splice(i,1)
+   continue
+  }
   if(k===3){
    s.z=15+80*sin(Math.PI*s.t/s.max)
    if(s.t&lt;=0){
@@ -1350,7 +1579,11 @@ function shootStep(dt){
    }
   }else{
    const candidate=enemies.find(e=&gt;e.alive&amp;&amp;dist(e,s)&lt;e.r+(k===1?10:13))
-   if(candidate){hurt(candidate,s.power,k===2?108:70,s.a);s.t=0}
+   if(candidate){
+    if(ride)rideHit(candidate,false)
+    else hurt(candidate,s.power,k===2?108:70,s.a)
+    s.t=0
+   }
   }
   if(s.t&lt;=0)shots.splice(i,1)
  }
@@ -1367,6 +1600,7 @@ function spawn(kind){
  const hp=Math.round([49,32,144,690][kind]*mult)
  const e={x,y,kind,alive:true,r:[18,15,22,32][kind],hp,max:hp,speed:[54,119,40,47][kind]*(zone===2?1.13:1),
   vx:0,vy:0,hit:0,burn:0,special:2.7,wind:0,seed:rand(0,10),lastX:x,lastY:y,stuck:0}
+ if(ride?.difficulty===&#x27;hard&#x27;)e.speed*=1.45
  enemies.push(e)
  if(kind===3)boss=e
  ring(x,y,e.r*2,&#x27;#acff52&#x27;,.6)
@@ -1510,13 +1744,25 @@ function carContact(e){
  const dx=e.x-hero.x,dy=e.y-hero.y,u=cos(hero.angle),v=sin(hero.angle)
  const along=clamp(dx*u+dy*v,-22,22)
  if(hyp(dx-along*u,dy-along*v)&gt;30+e.r)return
- if(ride.speed&lt;70){
+ if(e.hit&gt;0)return
+ const slow=ride.speed&lt;(ride.difficulty===&#x27;hard&#x27;?150:70)
+ // Obrněnec při běžném nárazu ztratí pancíř, ale poraní i auto.
+ if(slow||(e.kind===2&amp;&amp;ride.turbo&lt;=0)){
   if(hero.hit&lt;=0){
-   hero.hp--;hero.hit=1.4;shake=7;fx(&#x27;ouch&#x27;)
+   hero.hp--;hero.hit=ride.difficulty===&#x27;hard&#x27;?0.95:1.4;shake=7;fx(&#x27;ouch&#x27;)
    eventText(hero,&#x27;−1 ♥&#x27;,&#x27;#ff9ea9&#x27;)
   }
   const a=Math.atan2(e.y-hero.y,e.x-hero.x)
   e.vx=cos(a)*460;e.vy=sin(a)*460
+  if(slow)return
+ }
+ rideHit(e,ride.turbo&gt;0)
+}
+function rideHit(e,turbo){
+ if(e.kind===2&amp;&amp;!turbo){
+  e.kind=0;e.hit=.32
+  burst(e.x,e.y,13,[&#x27;#d5e6f4&#x27;,&#x27;#85a8bb&#x27;,&#x27;#ffffff&#x27;],170)
+  eventText(e,&#x27;Bez helmy!&#x27;,&#x27;#8cf1ff&#x27;);fx(&#x27;hit&#x27;)
   return
  }
  e.alive=false
@@ -1524,12 +1770,25 @@ function carContact(e){
  ride.chain=2
  const points=100*ride.combo
  ride.score+=points
- if(ride.score&gt;data.rideBest){data.rideBest=ride.score;saveGame()}
+ ride.earned+=ride.reward;car.coins+=ride.reward
+ data.rideBest=Math.max(data.rideBest,ride.score)
+ car.records[ride.map+&#x27;-&#x27;+ride.difficulty]=Math.max(rideRecord(),ride.score)
+ saveGame()
  eventText(e,ride.combo&gt;1?&#x27;×&#x27;+ride.combo+&#x27;  +&#x27;+points:&#x27;+100&#x27;,gold)
  ring(e.x,e.y,79,&#x27;#befd54&#x27;,.24)
  burst(e.x,e.y,22,[&#x27;#84e73b&#x27;,&#x27;#d7fe54&#x27;,&#x27;#70cf49&#x27;],230,25,&#x27;slime&#x27;)
  burst(e.x,e.y,8,[&#x27;#fff&#x27;,&#x27;#ffdf49&#x27;],185)
  shake=3;fx(&#x27;pop&#x27;)
+}
+function roofGun(dt){
+ hero.cd-=dt
+ const target=nearestEnemy(),range=245+30*car.weapon
+ if(!target||dist(hero,target)&gt;range){ride.aim=hero.angle;return}
+ ride.aim=Math.atan2(target.y-hero.y,target.x-hero.x)
+ if(hero.cd&gt;0||ride.speed&lt;70)return
+ const speed=780,a=ride.aim
+ shots.push({x:hero.x,y:hero.y,k:1,vx:cos(a)*speed,vy:sin(a)*speed,t:range/speed,z:44})
+ hero.cd=fireDelay[car.weapon];fx(1)
 }
 function driveStep(dt){
  let {x,y}=direction()
@@ -1548,8 +1807,8 @@ function driveStep(dt){
  const turn=Math.atan2(y/ys,x)-hero.angle
  const delta=x||y?Math.atan2(sin(turn),cos(turn)):0
  hero.angle+=clamp(delta,-dt*8,dt*8)
- const target=boost?620:x||y?365*Math.min(1,hyp(x,y)*1.5):0
- const speed=ride.speed+clamp(target-ride.speed,-dt*1300,dt*(boost?2800:1200))
+ const target=(boost?620:x||y?365*Math.min(1,hyp(x,y)*1.5):0)*ride.gear
+ const speed=ride.speed+clamp(target-ride.speed,-dt*1300*ride.gear,dt*(boost?2800:1200)*ride.gear)
  const dx=cos(hero.angle),dy=sin(hero.angle),oldX=hero.x,oldY=hero.y
  move(hero,dx*speed*dt,dy*speed*dt)
  // Při opření o zeď se počítá skutečně ujetá vzdálenost.
@@ -1562,25 +1821,32 @@ function driveStep(dt){
    marks.push({track:[x,y*ys,x+hero.x-oldX,(y+hero.y-oldY)*ys],t:.65,f:boost?&#x27;#72faff&#x27;:&#x27;#18263d&#x27;})
   }
  }
+ if(car.weapon){roofGun(dt);shootStep(dt)}
  enemyStep(dt)
  animateThings(dt)
  if(hero.hp&lt;=0)return finishRide(false)
  if(!enemies.length){
   cooling-=dt
   if(cooling&lt;=0){
-   if(wave===rideWaves.length)return finishRide(true)
-   if(wave)hero.hp=Math.min(5,hero.hp+1)
+   if(wave===ride.waves.length)return finishRide(true)
+   if(wave)hero.hp=Math.min(ride.maxHP,hero.hp+1)
    wave++
-   for(let i=0;i&lt;rideWaves[wave-1];i++)spawn(wave&gt;1&amp;&amp;i%3===0?1:0)
+   for(let i=0;i&lt;ride.waves[wave-1];i++){
+    if(ride.difficulty===&#x27;hard&#x27;)spawn(i&lt;wave?2:i%2)
+    else spawn(wave&gt;1&amp;&amp;i%3===0?1:0)
+   }
    fx(&#x27;groan&#x27;)
   }
  }else cooling=1.35
 }
+function rideSummary(){
+ return rideMaps[ride.map]+&#x27; · &#x27;+rideModes[ride.difficulty].name+
+  &#x27;&lt;br&gt;Skóre &#x27;+ride.score+&#x27; ★ · Rekord &#x27;+rideRecord()+&#x27; ★&lt;br&gt;&lt;b class=&quot;bank&quot;&gt;+&#x27;+ride.earned+&#x27; &lt;i class=&quot;coin&quot;&gt;&lt;/i&gt;&lt;/b&gt; do garáže&#x27;
+}
 function finishRide(win){
  fx(win?&#x27;win&#x27;:&#x27;ouch&#x27;)
- dialog(&#x27;finish&#x27;,win?&#x27;Ulice je volná!&#x27;:&#x27;Autíčko potřebuje opravit&#x27;,
-  &#x27;Skóre &#x27;+ride.score+&#x27; ★ · Rekord &#x27;+data.rideBest+&#x27; ★&#x27;,[
-  [&#x27;Jet znovu&#x27;,startRide],[&#x27;Úvodní obrazovka&#x27;,showTitle,null,&#x27;sky&#x27;]
+ dialog(&#x27;finish&#x27;,win?&#x27;Všichni zombíci jsou pryč!&#x27;:&#x27;Autíčko potřebuje opravit&#x27;,rideSummary(),[
+  [&#x27;Jet znovu&#x27;,startRide],[&#x27;Garáž&#x27;,openGarage,null,&#x27;gold&#x27;],[&#x27;Úvodní obrazovka&#x27;,showTitle,null,&#x27;sky&#x27;]
  ],null)
 }
 function animateThings(dt){
@@ -1630,7 +1896,7 @@ function dialog(type,title,summary,choices,backLabel=&#x27;Zpět do hry&#x27;){
   b.onclick=()=&gt;{audioOn();fx(&#x27;ui&#x27;);fn()}
   d.append(b)
  }
- if(backLabel||[&#x27;pause&#x27;,&#x27;help&#x27;].includes(type)){
+ if(backLabel||[&#x27;pause&#x27;,&#x27;help&#x27;,&#x27;garage&#x27;].includes(type)){
   const close=document.createElement(&#x27;button&#x27;)
   close.className=&#x27;close&#x27;;close.ariaLabel=&#x27;Zavřít&#x27;;close.textContent=&#x27;×&#x27;;close.onclick=closeDialog
   d.append(close)
@@ -1650,9 +1916,11 @@ function soundUI(){
 }
 function help(){
  if(ride){
-  dialog(&#x27;help&#x27;,&#x27;Autíčko&#x27;,&#x27;Přejeď všechny zombíky ve třech vlnách. Za rychlé zásahy v řadě dostaneš až pětkrát víc bodů.&#x27;,[
+  dialog(&#x27;help&#x27;,&#x27;Autíčko&#x27;,&#x27;Za rychlé zásahy v řadě dostaneš až pětkrát víc bodů. Za každého zombíka získáš mince do garáže.&#x27;,[
    [&#x27;Řízení&#x27;,null,&#x27;Táhni levým kroužkem, drž myš ve směru jízdy nebo použij šipky či WASD.&#x27;,&#x27;🏎️&#x27;],
    [&#x27;Turbo&#x27;,null,&#x27;Pravý kroužek nebo mezerník tě na chvíli zrychlí. Počkej, až se turbo znovu nabije.&#x27;,&#x27;⚡&#x27;],
+   [&#x27;Zbraň&#x27;,null,&#x27;Po nákupu v garáži střílí za jízdy sama na nejbližšího zombíka.&#x27;,&#x27;🎯&#x27;],
+   ...(ride.difficulty===&#x27;hard&#x27;?[[&#x27;Obrněnci&#x27;,null,&#x27;Na zombíka v helmě použij turbo. Jinak ti při nárazu ubere srdíčko. Helmu sundá i jedna střela.&#x27;,&#x27;🛡️&#x27;]]:[]),
    [&#x27;Odolnost&#x27;,null,&#x27;Když stojíš nebo jedeš moc pomalu, zombíci ti ubírají srdíčka. Po každé vlně získáš jedno zpátky.&#x27;,&#x27;❤️&#x27;],
    [&#x27;Pokračovat&#x27;,closeDialog]
   ],null)
@@ -1663,7 +1931,7 @@ function help(){
   [&#x27;Boj&#x27;,null,&#x27;Hrdina útočí sám. Pro vlastní míření drž myš nebo táhni pravým kroužkem. Výbavu měň tlačítky 1–4.&#x27;,&#x27;🎯&#x27;],
   [&#x27;Tábor&#x27;,null,&#x27;Ťukni na postavu nebo k ní dojdi a stiskni E. Mapa tě přenese do jiné části města.&#x27;,&#x27;🗺️&#x27;],
   [&#x27;Léčení&#x27;,null,&#x27;Když tě zraní, klepni na lékárničku nebo stiskni Q. V táboře se uzdravíš zdarma.&#x27;,4],
-  [&#x27;Autíčko&#x27;,null,&#x27;Na úvodní obrazovce zvol Autíčko. Rozjeď se, přejížděj zombíky a pravým kroužkem nebo mezerníkem zapni turbo.&#x27;,&#x27;🏎️&#x27;],
+  [&#x27;Autíčko&#x27;,null,&#x27;V garáži vyber mapu a obtížnost. Za mince z jízd si můžeš vylepšit rychlost, zbraň a pancíř.&#x27;,&#x27;🏎️&#x27;],
   [playing?&#x27;Pokračovat&#x27;:&#x27;Rozumím&#x27;,closeDialog]
  ],null)
 }
@@ -1681,9 +1949,9 @@ function hravikLink(){
 id(&#x27;ui&#x27;).append(hravikLink())
 function pause(){
  if(ride){
-  dialog(&#x27;pause&#x27;,&#x27;Autíčko&#x27;,&#x27;Skóre &#x27;+ride.score+&#x27; ★ · Rekord &#x27;+data.rideBest+&#x27; ★&#x27;,[
+  dialog(&#x27;pause&#x27;,&#x27;Autíčko&#x27;,rideSummary(),[
    [&#x27;Pokračovat&#x27;,closeDialog],[&#x27;Jak hrát&#x27;,help,null,&#x27;sky&#x27;],
-   [&#x27;Jet znovu&#x27;,startRide,null,&#x27;gold&#x27;],[&#x27;Úvodní obrazovka&#x27;,showTitle,null,&#x27;sky&#x27;]
+   [&#x27;Jet znovu&#x27;,startRide,null,&#x27;gold&#x27;],[&#x27;Ukončit jízdu a otevřít garáž&#x27;,openGarage,null,&#x27;sky&#x27;],[&#x27;Úvodní obrazovka&#x27;,showTitle,null,&#x27;sky&#x27;]
   ],null)
  }else dialog(&#x27;pause&#x27;,&#x27;Pauza&#x27;,&#x27;Úroveň &#x27;+data.lv+&#x27; · &#x27;+data.xp+&#x27; / &#x27;+need()+&#x27; XP · Poražených zombíků &#x27;+data.kills+
   (persistent?&#x27;&#x27;:&#x27;&lt;br&gt;Prohlížeč nepovolil ukládání. Postup zůstane jen do zavření hry.&#x27;),[
@@ -1794,7 +2062,7 @@ function enter(n){
  zone=n;wave=0;cooling=.68;shake=0;boss=warning=nearest=null
  enemies=[];shots=[];bits=[];marks=[];labels=[];pulses=[]
  hero={x:0,y:0,r:17,hp:n?hero.hp:maxHP(),shield:n?hero.shield:maxShield(),hit:0,cd:0,step:0,angle:0,vx:0,vy:0,safe:0,swing:0}
- if(ride)Object.assign(hero,{r:39,hp:5,shield:0,angle:Math.PI/4})
+ if(ride)Object.assign(hero,{r:39,hp:ride.maxHP,shield:0,angle:Math.PI/4})
  camera.x=camera.y=0
  populate();resize();resetInput();notice=0;id(&#x27;toast&#x27;).hidden=true
  saveGame();closeDialog();hud()
@@ -1858,7 +2126,7 @@ function visible(a){return Math.abs(a.x-camera.x)&lt;W*.5/zoom+150&amp;&amp;Math
 function stationY(o){return o.type===&#x27;gate&#x27;?-99:o.type===&#x27;chest&#x27;||o.type===&#x27;rare&#x27;?-71:-99}
 function world(){
  const R=limit+180
- c.fillStyle=zone===2?&#x27;#102a41&#x27;:zone===1?&#x27;#434766&#x27;:&#x27;#336956&#x27;
+ c.fillStyle=ride?.map===&#x27;forest&#x27;?&#x27;#21573d&#x27;:ride?.map===&#x27;desert&#x27;?&#x27;#a14638&#x27;:zone===2?&#x27;#102a41&#x27;:zone===1?&#x27;#434766&#x27;:&#x27;#336956&#x27;
  c.fillRect(0,0,W,H)
  save(W/2+rand(-shake,shake),originY()+rand(-shake,shake),zoom)
  c.translate(-camera.x,-camera.y*ys)
@@ -1896,7 +2164,7 @@ function world(){
   save(a.x,a.y*ys-jump)
   if(a===hero){
    if(hero.hit&gt;0&amp;&amp;Math.floor(hero.hit*14)%2)c.globalAlpha=.52
-   if(ride)rallyCar(hero.angle,ride.turbo&gt;0,ride.roll)
+   if(ride)rallyCar(hero.angle,ride.turbo&gt;0,ride.roll,ride.aim)
    else heroBody(clock,Math.atan2(sin(hero.angle)*ys,cos(hero.angle)),data.equipped,hero.step&gt;.05,Math.max(hero.swing/.2,0))
    if(hero.shield&gt;0&amp;&amp;hero.hit&gt;.2)oval(0,-32,41,48,&#x27;#74faff33&#x27;,&#x27;#b8faff&#x27;,3)
    if(!zone)poly([-9,-92,9,-92,0,-80],gold,ink,2)
@@ -1994,8 +2262,11 @@ function mini(){
  c.fillStyle=&#x27;#142940&#x27;;c.fillRect(0,0,240,240)
  const size=113/limit
  save(120,120)
- poly([0,-114,114,0,0,114,-114,0],[&#x27;#438757&#x27;,&#x27;#657493&#x27;,&#x27;#27655b&#x27;][zone],&#x27;#a2cde4&#x27;,3)
- for(let s of [-1,1])line([-55,s*55,55,-55*s],&#x27;#ffffff30&#x27;,17)
+ const land=ride?.map===&#x27;forest&#x27;?&#x27;#448043&#x27;:ride?.map===&#x27;desert&#x27;?&#x27;#c27944&#x27;:[&#x27;#438757&#x27;,&#x27;#657493&#x27;,&#x27;#27655b&#x27;][zone]
+ poly([0,-114,114,0,0,114,-114,0],land,&#x27;#a2cde4&#x27;,3)
+ if(ride?.trail){
+  save(0,0,size);c.lineWidth=226;c.strokeStyle=&#x27;#ffdc8a99&#x27;;c.stroke(ride.trail);back()
+ }else for(let s of [-1,1])line([-55,s*55,55,-55*s],&#x27;#ffffff30&#x27;,17)
  for(const p of walls)dot(p.x*size,p.y*size,3,&#x27;#1b3853&#x27;)
  for(const o of stations)if(!used(o))dot(o.x*size,o.y*size,8,gold,ink,2)
  for(const e of enemies)dot(e.x*size,e.y*size,e.kind===3?11:6,&#x27;#ff364d&#x27;,&#x27;#ffeedd&#x27;,1)
@@ -2021,9 +2292,10 @@ function action(){
 function hud(){
  const set=(el,t)=&gt;{if(el.textContent!==String(t))el.textContent=t}
  if(ride){
-  set(id(&#x27;hearts&#x27;),&#x27;♥&#x27;.repeat(hero.hp)+&#x27;♡&#x27;.repeat(5-hero.hp))
+  set(id(&#x27;hearts&#x27;),&#x27;♥&#x27;.repeat(hero.hp)+&#x27;♡&#x27;.repeat(ride.maxHP-hero.hp))
   set(id(&#x27;points&#x27;),ride.score)
-  set(id(&#x27;mission&#x27;).firstElementChild,&#x27;Vlna &#x27;+Math.max(1,wave)+&#x27; / &#x27;+rideWaves.length)
+  set(id(&#x27;rideCoins&#x27;),ride.earned)
+  set(id(&#x27;mission&#x27;).firstElementChild,rideMaps[ride.map]+&#x27; · Vlna &#x27;+Math.max(1,wave)+&#x27; / &#x27;+ride.waves.length)
   set(id(&#x27;mission&#x27;).lastElementChild,enemies.length?&#x27;Zbývá &#x27;+enemies.length:wave?&#x27;Hotovo!&#x27;:&#x27;Přejeď zombíky!&#x27;)
   set($(&#x27;#turbo span&#x27;),ride.cooldown&gt;0?&#x27;Nabíjím…&#x27;:touch?&#x27;⚡ Turbo&#x27;:&#x27;⚡ Turbo · mezerník&#x27;)
   meter(&#x27;charge&#x27;,1-Math.max(ride.cooldown,0)/turboDelay,1)
@@ -2072,10 +2344,113 @@ function showTitle(){
  playing=false;ride=null;closeDialog()
  id(&#x27;opening&#x27;).hidden=false
  id(&#x27;play&#x27;).innerHTML=icons.play+(data.started?&#x27;Pokračovat&#x27;:&#x27;Hrát&#x27;)
+ drawCarIcon($(&#x27;#drive canvas&#x27;))
  for(const n of [&#x27;hud&#x27;,&#x27;travel&#x27;,&#x27;pause&#x27;])id(n).hidden=true
 }
+function drawCarIcon(el){
+ const old=c;c=el.getContext(&#x27;2d&#x27;)
+ c.clearRect(0,0,el.width,el.height)
+ setup();save(105,111,1.52,.04);rallyCar(.48,false,0);back();c=old
+}
+function drawTrack(el,map){
+ const old=c;c=el.getContext(&#x27;2d&#x27;);setup()
+ const desert=map===&#x27;desert&#x27;,city=map===&#x27;city&#x27;
+ box(0,0,240,132,0,grad(0,desert?&#x27;#ff8b5a&#x27;:&#x27;#49bee9&#x27;,96,&#x27;#fff6b8&#x27;))
+ dot(164,41,23,&#x27;#fff8bd&#x27;)
+ poly([0,74,46,26,92,68,124,39,164,76,211,45,240,78,240,95,0,95],desert?&#x27;#ce6554&#x27;:&#x27;#63aeb2&#x27;,null)
+ box(0,74,240,60,0,desert?&#x27;#ffd580&#x27;:city?&#x27;#95a5b6&#x27;:&#x27;#82ce62&#x27;)
+ poly([100,74,130,74,204,132,34,132],city?&#x27;#465677&#x27;:desert?&#x27;#ed9654&#x27;:&#x27;#f3bf72&#x27;,null)
+ if(city)for(let y of [83,102,126])line([115,y-5,115,y+4],&#x27;#ffdd77&#x27;,5)
+ const draw=(x,y,k,type,hue=1)=&gt;{save(x,y,k);decor({type,hue});back()}
+ if(city){
+  draw(48,85,.42,&#x27;building&#x27;,.65);draw(202,88,.43,&#x27;building&#x27;,.42)
+  draw(4,108,.61,&#x27;building&#x27;,.28);draw(244,111,.53,&#x27;building&#x27;,.15)
+ }else if(desert){
+  draw(202,81,.62,&#x27;mesa&#x27;);draw(42,99,.8,&#x27;mesa&#x27;)
+  draw(13,126,.86,&#x27;cactus&#x27;);draw(191,122,.75,&#x27;cactus&#x27;)
+ }else{
+  draw(81,87,.43,&#x27;tree&#x27;);draw(172,88,.45,&#x27;tree&#x27;)
+  draw(223,112,.7,&#x27;birch&#x27;);draw(24,118,.72,&#x27;tree&#x27;);draw(57,110,.48,&#x27;tree&#x27;)
+ }
+ c=old
+}
+const shotTime=l=&gt;String(fireDelay[l]).replace(&#x27;.&#x27;,&#x27;,&#x27;)+&#x27; s&#x27;
+const upgrades={
+ speed:[&#x27;Rychlost&#x27;,icons.turbo,l=&gt;l===3?&#x27;+36 %&#x27;:(l*12)+&#x27; % → +&#x27;+(12*(l+1))+&#x27; %&#x27;],
+ weapon:[&#x27;Zbraň&#x27;,icons.fire,l=&gt;!l?&#x27;Automatická střelba&#x27;:l===3?&#x27;Výstřel po &#x27;+shotTime(l):shotTime(l)+&#x27; → &#x27;+shotTime(l+1)],
+ armor:[&#x27;Pancíř&#x27;,svg(&#x27;&lt;path d=&quot;M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z&quot;/&gt;&lt;path d=&quot;M12 8v8m-4-4h8&quot;/&gt;&#x27;),l=&gt;(l===3?&#x27;8&#x27;:(5+l)+&#x27; → &#x27;+(6+l))+&#x27; srdíček&#x27;]
+}
+function openGarage(){
+ if(playing)showTitle()
+ dialog(&#x27;garage&#x27;,&#x27;Garáž&#x27;,&#x27;&#x27;,[],null)
+ const d=id(&#x27;dialog&#x27;)
+ id(&#x27;heading&#x27;).innerHTML=&#x27;&lt;canvas width=&quot;210&quot; height=&quot;175&quot;&gt;&lt;/canvas&gt;Garáž&lt;span id=&quot;wallet&quot; aria-live=&quot;polite&quot;&gt;&lt;i class=&quot;coin&quot;&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&#x27;
+ d.insertAdjacentHTML(&#x27;beforeend&#x27;,`&lt;div id=&quot;garage&quot;&gt;
+  &lt;section&gt;
+   &lt;h2&gt;Mapa&lt;/h2&gt;
+   &lt;div id=&quot;tracks&quot; role=&quot;group&quot; aria-label=&quot;Mapa&quot;&gt;&lt;/div&gt;
+   &lt;h2&gt;Obtížnost&lt;/h2&gt;
+   &lt;div id=&quot;difficulty&quot; role=&quot;group&quot; aria-label=&quot;Obtížnost&quot;&gt;&lt;/div&gt;
+   &lt;p id=&quot;modeHint&quot;&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section id=&quot;tuning&quot;&gt;&lt;h2&gt;Vylepšení auta&lt;/h2&gt;&lt;/section&gt;
+  &lt;footer&gt;&lt;span id=&quot;record&quot;&gt;&lt;/span&gt;&lt;button id=&quot;startRide&quot; class=&quot;btn&quot;&gt;&lt;/button&gt;&lt;/footer&gt;
+  &lt;p class=&quot;storage&quot; hidden&gt;Prohlížeč nepovolil ukládání. Vylepšení ti vydrží jen do zavření hry.&lt;/p&gt;
+ &lt;/div&gt;`)
+ function choice(parent,key,value,label){
+  const b=document.createElement(&#x27;button&#x27;)
+  b.dataset[key]=value;b.innerHTML=label
+  b.onclick=()=&gt;{car[key]=value;saveGame();fx(&#x27;ui&#x27;);refresh()}
+  id(parent).append(b)
+  return b
+ }
+ for(const [map,name] of Object.entries(rideMaps)){
+  const b=choice(&#x27;tracks&#x27;,&#x27;map&#x27;,map,&#x27;&lt;canvas width=&quot;240&quot; height=&quot;132&quot;&gt;&lt;/canvas&gt;&#x27;+name)
+  drawTrack(b.firstChild,map)
+ }
+ for(const [k,mode] of Object.entries(rideModes))choice(&#x27;difficulty&#x27;,&#x27;difficulty&#x27;,k,mode.name)
+ for(const [key,[name,icon]] of Object.entries(upgrades)){
+  const b=document.createElement(&#x27;button&#x27;)
+  b.className=&#x27;tune&#x27;;b.dataset.upgrade=key
+  b.innerHTML=icon+&#x27;&lt;span&gt;&#x27;+name+&#x27; &lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;small&gt;&lt;/small&gt;&lt;/span&gt;&lt;strong&gt;&lt;/strong&gt;&#x27;
+  b.onclick=()=&gt;{
+   const price=upgradePrices[car[key]]
+   if(!price||car.coins&lt;price)return
+   car.coins-=price;car[key]++
+   saveGame();fx(&#x27;coin&#x27;);drawCarIcon($(&#x27;#drive canvas&#x27;));refresh()
+  }
+  id(&#x27;tuning&#x27;).append(b)
+ }
+ function refresh(){
+  drawCarIcon($(&#x27;#heading canvas&#x27;))
+  $(&#x27;#wallet b&#x27;).textContent=car.coins
+  $(&#x27;#wallet&#x27;).ariaLabel=&#x27;Mince do garáže: &#x27;+car.coins
+  for(const b of d.querySelectorAll(&#x27;[data-map]&#x27;))b.setAttribute(&#x27;aria-pressed&#x27;,b.dataset.map===car.map)
+  for(const b of d.querySelectorAll(&#x27;[data-difficulty]&#x27;))b.setAttribute(&#x27;aria-pressed&#x27;,b.dataset.difficulty===car.difficulty)
+  id(&#x27;modeHint&#x27;).textContent=car.difficulty===&#x27;normal&#x27;?&#x27;3 vlny · 2 mince za zombíka. Zbraň střílí za jízdy sama.&#x27;:&#x27;4 vlny · 3 mince za zombíka. Na obrněnce použij turbo nebo zbraň.&#x27;
+  for(const b of d.querySelectorAll(&#x27;[data-upgrade]&#x27;)){
+   const key=b.dataset.upgrade,l=car[key],price=upgradePrices[l]
+   const [name,,desc]=upgrades[key]
+   b.querySelectorAll(&#x27;span i&#x27;).forEach((p,i)=&gt;p.classList.toggle(&#x27;on&#x27;,i&lt;l))
+   const detail=desc(l)
+   b.querySelector(&#x27;small&#x27;).textContent=detail
+   const pay=b.querySelector(&#x27;strong&#x27;)
+   pay.innerHTML=price?price+&#x27; &lt;i class=&quot;coin&quot;&gt;&lt;/i&gt;&#x27;:&#x27;Max.&#x27;
+   pay.classList.toggle(&#x27;full&#x27;,!price)
+   b.disabled=!price||car.coins&lt;price
+   b.ariaLabel=name+&#x27; &#x27;+l+&#x27; ze 3. &#x27;+(price?&#x27;Vylepšit za &#x27;+price+&#x27; mincí. &#x27;:&#x27;Maximum. &#x27;)+detail
+  }
+  id(&#x27;record&#x27;).textContent=&#x27;Rekord &#x27;+rideRecord()+&#x27; ★&#x27;
+  id(&#x27;startRide&#x27;).innerHTML=icons.play+&#x27;Vyjet · &#x27;+rideMaps[car.map]
+  $(&#x27;#garage .storage&#x27;).hidden=persistent
+ }
+ id(&#x27;startRide&#x27;).onclick=startRide
+ refresh();resize()
+}
 function startRide(){
- ride={speed:0,roll:0,score:0,chain:0,combo:0,turbo:0,cooldown:0}
+ ride={map:car.map,difficulty:car.difficulty,...rideModes[car.difficulty],
+  speed:0,roll:0,score:0,chain:0,combo:0,turbo:0,cooldown:0,aim:Math.PI/4,
+  earned:0,maxHP:5+car.armor,gear:1+.12*car.speed}
  startGame()
 }
 function startGame(){
@@ -2094,11 +2469,7 @@ function startGame(){
  if(ride)say(touch?&#x27;Řiď vlevo, turbo vpravo!&#x27;:&#x27;Řiď šipkami, WASD nebo myší.&#x27;)
 }
 id(&#x27;play&#x27;).onclick=startGame
-id(&#x27;drive&#x27;).onclick=startRide
-{
- const old=c;c=$(&#x27;#drive canvas&#x27;).getContext(&#x27;2d&#x27;)
- setup();save(105,111,1.52,.04);rallyCar(.48,false,0);back();c=old
-}
+id(&#x27;drive&#x27;).onclick=openGarage
 id(&#x27;help&#x27;).onclick=help
 id(&#x27;pause&#x27;).innerHTML=icons.pause;id(&#x27;pause&#x27;).onclick=pause
 id(&#x27;travel&#x27;).innerHTML=icons.map;id(&#x27;travel&#x27;).onclick=id(&#x27;mapWrap&#x27;).onclick=travel

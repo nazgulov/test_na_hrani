@@ -55,6 +55,17 @@ V nabídce Školáci 6+ vyberte pod kartou Noc zombíků hru Strážci města. H
 
 ### Autíčko
 
-Na úvodní obrazovce Strážců města vyber **Autíčko**. Rozjeď se a přejeď 21 zombíků ve třech vlnách. Řiď levým kroužkem, šipkami, klávesami WASD nebo podržením myši ve směru jízdy. Pravým kroužkem s bleskem nebo mezerníkem zapneš turbo.
+Na úvodní obrazovce vyber **Autíčko**. V garáži zvol mapu **Město**, **Les** s cestou ve tvaru osmičky nebo **Poušť** s okruhem a zkratkami. Vyber obtížnost a stiskni **Vyjet**. Řiď levým kroužkem, šipkami, klávesami WASD nebo podržením myši ve směru jízdy. Pravým kroužkem s bleskem nebo mezerníkem zapneš turbo.
 
-Když stojíš nebo jedeš příliš pomalu, zombíci ti mohou ubrat srdíčko. Na začátku další vlny se jedno doplní, nejvýš do pěti. Za rychlé zásahy v řadě dostaneš až pětinásobek bodů. Rekord se ukládá v prohlížeči a jízda neovlivní postup v hlavní hře.
+- **Běžná obtížnost** má 3 vlny a 21 zombíků. Za každého získáš 2 mince.
+- **Těžká obtížnost** má 4 vlny a 46 rychlejších zombíků. Za každého získáš 3 mince. Obrněnce v helmě přejeď s turbem nebo mu nejdřív sestřel helmu. Při obyčejném nárazu do obrněnce přijdeš o srdíčko.
+
+Když stojíš nebo jedeš příliš pomalu, zombíci ti mohou ubrat srdíčko. Na začátku další vlny se jedno chybějící srdíčko doplní. Za rychlé zásahy v řadě dostaneš až pětinásobek bodů.
+
+V garáži začínáš s 15 mincemi. Každé vylepšení má tři stupně za 15, 35 a 60 mincí.
+
+- **Rychlost** zvýší rychlost jízdy i turba až o 36 %.
+- **Zbraň** za jízdy automaticky střílí na blízké zombíky. Další stupně prodlužují dostřel a zkracují čas mezi výstřely.
+- **Pancíř** přidává po jednom srdíčku až do osmi.
+
+Mince ti zůstanou i po prohře. Vylepšení platí na všech mapách. Rekord se ukládá v prohlížeči zvlášť pro každou mapu a obtížnost. Garáž má vlastní mince a jízda neovlivní postup v hlavní hře.
